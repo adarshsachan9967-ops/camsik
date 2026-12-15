@@ -5,6 +5,7 @@ import { CheckCircle } from 'lucide-react';
 import StepCategorySelect from './StepCategorySelect';
 import StepBrandSelect from './StepBrandSelect';
 import StepModelSelect from './StepModelSelect';
+import StepLensSelect from './StepLensSelect';
 import StepConditionQuestions from './StepConditionQuestions';
 import StepQuoteResult from './StepQuoteResult';
 import QuoteSummaryPanel from './QuoteSummaryPanel';
@@ -58,14 +59,34 @@ export default function SellDeviceWorkflow() {
   const [currentStep, setCurrentStep] = useState(0);
   const [sellState, setSellState] = useState<SellState>(INITIAL_STATE);
 
+  const isCameraCategory =
+    sellState.category === 'cat-dslr' ||
+    sellState.category === 'cat-video-camera' ||
+    sellState.category === 'cat-action-camera';
+
+  const activeSteps = React.useMemo(
+    () =>
+      isCameraCategory
+        ? [
+            { id: 'step-category', label: 'Category' },
+            { id: 'step-brand', label: 'Brand' },
+            { id: 'step-model', label: 'Model' },
+            { id: 'step-lens', label: 'Lenses' },
+            { id: 'step-condition', label: 'Condition' },
+            { id: 'step-quote', label: 'Get Quote' },
+          ]
+        : steps,
+    [isCameraCategory]
+  );
+
   const updateState = useCallback((updates: Partial<SellState>) => {
     setSellState(prev => ({ ...prev, ...updates }));
   }, []);
 
   const goNext = useCallback(() => {
-    setCurrentStep(s => Math.min(s + 1, steps.length - 1));
+    setCurrentStep(s => Math.min(s + 1, activeSteps.length - 1));
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [activeSteps.length]);
   const goBack = useCallback(() => {
     setCurrentStep(s => Math.max(s - 1, 0));
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -202,7 +223,7 @@ export default function SellDeviceWorkflow() {
       {/* Step progress bar */}
       <div className="mb-4 overflow-x-auto scrollbar-hide">
         <div className="flex items-center min-w-max gap-0">
-          {steps.map((step, i) => {
+          {activeSteps.map((step, i) => {
             const done = i < currentStep;
             const active = i === currentStep;
             return (
@@ -216,16 +237,17 @@ export default function SellDeviceWorkflow() {
                     <p className={`text-xs font-semibold leading-none ${active ? 'text-primary' : done ? 'text-foreground' : 'text-muted-foreground'}`}>{step.label}</p>
                     {(done || active) && (
                       <p className="text-xs text-muted-foreground mt-0.5 leading-none">
-                        {i === 0 && sellState.categoryName ? sellState.categoryName : ''}
-                        {i === 1 && sellState.brandName ? sellState.brandName : ''}
-                        {i === 2 && sellState.modelName ? sellState.modelName : ''}
-                        {i === 3 && sellState.storage ? sellState.storage : ''}
-                        {i === 4 && sellState.currentPrice > 0 ? `₹${sellState.currentPrice.toLocaleString('en-IN')}` : ''}
+                        {step.id === 'step-category' && sellState.categoryName ? sellState.categoryName : ''}
+                        {step.id === 'step-brand' && sellState.brandName ? sellState.brandName : ''}
+                        {step.id === 'step-model' && sellState.modelName ? sellState.modelName : ''}
+                        {step.id === 'step-lens' && sellState.lenses && sellState.lenses.length > 0 ? `${sellState.lenses.length} Lens` : ''}
+                        {step.id === 'step-condition' && sellState.storage ? sellState.storage : ''}
+                        {step.id === 'step-quote' && sellState.currentPrice > 0 ? `₹${sellState.currentPrice.toLocaleString('en-IN')}` : ''}
                       </p>
                     )}
                   </div>
                 </button>
-                {i < steps.length - 1 && (
+                {i < activeSteps.length - 1 && (
                   <div className={`h-0.5 w-8 mx-1 flex-shrink-0 transition-all duration-300 ${i < currentStep ? 'bg-primary' : 'bg-border'}`} />
                 )}
               </React.Fragment>
@@ -237,13 +259,13 @@ export default function SellDeviceWorkflow() {
       {/* Main layout */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
-          {currentStep === 0 && (
+          {activeSteps[currentStep]?.id === 'step-category' && (
             <StepCategorySelect
               selected={sellState.category}
               onSelect={(id, name) => { updateState({ category: id, categoryName: name, deviceVerification: null }); goNext(); }}
             />
           )}
-          {currentStep === 1 && (
+          {activeSteps[currentStep]?.id === 'step-brand' && (
             <StepBrandSelect
               selected={sellState.brand}
               categoryId={sellState.category}
@@ -251,7 +273,7 @@ export default function SellDeviceWorkflow() {
               onBack={goBack}
             />
           )}
-          {currentStep === 2 && (
+          {activeSteps[currentStep]?.id === 'step-model' && (
             <StepModelSelect
               brand={sellState.brandName || 'Selected Brand'}
               brandId={sellState.brand}
@@ -267,7 +289,17 @@ export default function SellDeviceWorkflow() {
               onBack={goBack}
             />
           )}
-          {currentStep === 3 && (
+          {activeSteps[currentStep]?.id === 'step-lens' && (
+            <StepLensSelect
+              selectedLenses={sellState.lenses || []}
+              onContinue={(lenses) => {
+                updateState({ lenses });
+                goNext();
+              }}
+              onBack={goBack}
+            />
+          )}
+          {activeSteps[currentStep]?.id === 'step-condition' && (
             <StepConditionQuestions
               sellState={sellState}
               onUpdate={updateState}
@@ -276,7 +308,7 @@ export default function SellDeviceWorkflow() {
               onSelectModel={() => setCurrentStep(2)}
             />
           )}
-          {currentStep >= 4 && (
+          {activeSteps[currentStep]?.id === 'step-quote' && (
             <StepQuoteResult sellState={sellState} onSchedulePickup={() => {}} onBack={goBack} onUpdateState={updateState} />
           )}
         </div>
