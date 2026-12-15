@@ -62,10 +62,19 @@ export default function SellDeviceWorkflow() {
     setSellState(prev => ({ ...prev, ...updates }));
   }, []);
 
-  const goNext = useCallback(() => setCurrentStep(s => Math.min(s + 1, steps.length - 1)), []);
-  const goBack = useCallback(() => setCurrentStep(s => Math.max(s - 1, 0)), []);
-  const goToStep = useCallback((i: number) => { 
-    if (i <= currentStep) setCurrentStep(i); 
+  const goNext = useCallback(() => {
+    setCurrentStep(s => Math.min(s + 1, steps.length - 1));
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  const goBack = useCallback(() => {
+    setCurrentStep(s => Math.max(s - 1, 0));
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  const goToStep = useCallback((i: number) => {
+    if (i <= currentStep) {
+      setCurrentStep(i);
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [currentStep]);
 
   // Sync URL query params to workflow state
@@ -189,9 +198,9 @@ export default function SellDeviceWorkflow() {
   }, [searchParams]);
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-4 lg:px-8 xl:px-10 py-8">
+    <div className="max-w-screen-2xl mx-auto px-4 lg:px-8 xl:px-10 py-4 lg:py-6">
       {/* Step progress bar */}
-      <div className="mb-8 overflow-x-auto scrollbar-hide">
+      <div className="mb-4 overflow-x-auto scrollbar-hide">
         <div className="flex items-center min-w-max gap-0">
           {steps.map((step, i) => {
             const done = i < currentStep;

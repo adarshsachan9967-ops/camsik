@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, TrendingUp, TrendingDown, Sparkles, Flame, CheckCircle2 } from 'lucide-react';
+import { ChevronLeft, TrendingUp, TrendingDown, Flame } from 'lucide-react';
 import type { SellState } from './SellDeviceWorkflow';
 
 // Default fallback condition questions
@@ -100,6 +100,13 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
   const [priceAnimation, setPriceAnimation] = useState<'up' | 'down' | null>(null);
   const [lastDelta, setLastDelta] = useState<number>(0);
   const prevPrice = useRef(sellState.currentPrice);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -161,214 +168,210 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
 
     onUpdate({ answers: newAnswers, currentPrice: Math.max(newPrice, 5000), adjustments: newAdjustments });
 
-    setTimeout(() => {
-      if (activeQ < questionsList.length - 1) setActiveQ(q => q + 1);
-    }, 350);
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => {
+      if (activeQ < questionsList.length - 1) {
+        setActiveQ(q => q + 1);
+      } else {
+        onNext();
+      }
+    }, 300);
   };
 
   const answeredCount = Object.keys(sellState.answers).length;
-  const allAnswered = questionsList.every(q => sellState.answers[q.id]);
   const progress = Math.round((answeredCount / questionsList.length) * 100);
+  const currentQuestion = questionsList[activeQ];
 
   return (
-    <div className="space-y-4 fade-in">
-      {/* Motivational Best Price Banner & Filling Bar */}
-      <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-full text-[11px] font-black uppercase tracking-wider text-emerald-100">
-              <Flame size={13} className="text-amber-300 animate-pulse" />
-              <span>Guaranteed Best Price Lock</span>
+    <div className="space-y-3 fade-in">
+      {/* Compact Combined Value & Progress Header */}
+      <div className={`bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-2xl p-3.5 sm:p-4 shadow-md relative overflow-hidden ${priceAnimation ? 'price-pulse' : ''}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 relative z-10">
+          <div className="flex items-center gap-3">
+            <div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-100">
+                <Flame size={12} className="text-amber-300" />
+                <span>Estimated Value</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={`text-2xl sm:text-3xl font-black font-tabular transition-all duration-300 ${
+                  priceAnimation === 'up' ? 'text-amber-200 scale-105' : priceAnimation === 'down' ? 'text-red-200 scale-105' : 'text-white'
+                }`}>
+                  ₹{sellState.currentPrice.toLocaleString('en-IN')}
+                </span>
+                {lastDelta !== 0 && priceAnimation && (
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold fade-in ${
+                    lastDelta > 0 ? 'bg-white/20 text-amber-200' : 'bg-red-500/30 text-red-100'
+                  }`}>
+                    {lastDelta > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                    {lastDelta > 0 ? '+' : ''}₹{Math.abs(lastDelta).toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
+              {sellState.lenses && sellState.lenses.length > 0 && (
+                <p className="text-[11px] text-emerald-100 font-medium mt-0.5">
+                  🔍 Includes {sellState.lenses.length} Lens (+ ₹ * * * *)
+                </p>
+              )}
             </div>
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
-              <span>You’re just about to get the best price!</span>
-              <Sparkles size={18} className="text-amber-300 animate-bounce" />
-            </h2>
-            <p className="text-xs text-emerald-100/90 font-medium">
-              {answeredCount === 0 
-                ? 'Select answers below to reveal your highest guaranteed cash payout.' 
-                : answeredCount < questionsList.length 
-                  ? `Keep going! Every answer locks in maximum transparency and value.` 
-                  : '🎉 Awesome! You have unlocked your highest guaranteed valuation!'}
-            </p>
           </div>
-          <div className="text-left sm:text-right flex-shrink-0">
-            <div className="text-xs font-black text-white/90">
-              {answeredCount} of {questionsList.length} Answered
-            </div>
-            <div className="text-2xl font-black font-tabular text-amber-300">
-              {progress}%
-            </div>
-          </div>
-        </div>
 
-        {/* Dynamic Filling Bar */}
-        <div className="mt-4 relative">
-          <div className="w-full h-3.5 bg-black/30 rounded-full p-0.5 backdrop-blur-sm overflow-hidden border border-white/20">
-            <div 
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-white transition-all duration-500 ease-out shadow-sm"
-              style={{ width: `${Math.max(progress, 4)}%` }}
-            />
+          <div className="flex flex-col items-end gap-1 min-w-[140px]">
+            <div className="flex items-center gap-2 text-xs font-bold text-white/95">
+              <span>{answeredCount}/{questionsList.length} Answered</span>
+              <span className="text-amber-300 font-black">{progress}%</span>
+            </div>
+            <div className="w-36 sm:w-44 h-2 bg-black/25 rounded-full overflow-hidden border border-white/20">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-200 to-white transition-all duration-300 ease-out"
+                style={{ width: `${Math.max(progress, 5)}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Price bar */}
-      <div className={`bg-white rounded-2xl border border-border shadow-sm p-5 flex items-center justify-between ${priceAnimation ? 'price-pulse' : ''}`}>
-        <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Current Estimated Value</p>
-          <div className={`text-3xl font-extrabold font-tabular transition-all duration-300 ${
-            priceAnimation === 'up' ? 'text-primary scale-105' : priceAnimation === 'down' ? 'text-danger scale-105' : 'text-foreground'
-          }`}>
-            ₹{sellState.currentPrice.toLocaleString('en-IN')}
-          </div>
-          {sellState.lenses && sellState.lenses.length > 0 && (
-            <p className="text-xs text-emerald-800 font-semibold mt-1 flex items-center gap-1.5 flex-wrap">
-              <span>🔍 Includes {sellState.lenses.length} Camera Lens</span>
-              <span className="font-extrabold tracking-wider text-emerald-700">(+ ₹ * * * *)</span>
-              <span className="text-[11px] text-emerald-600 font-medium">• You will get the best price after review from our team</span>
-            </p>
-          )}
-        </div>
-        {lastDelta !== 0 && priceAnimation && (
-          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold fade-in ${
-            lastDelta > 0 ? 'bg-primary-100 text-primary' : 'bg-red-50 text-danger'
-          }`}>
-            {lastDelta > 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            {lastDelta > 0 ? '+' : ''}₹{Math.abs(lastDelta).toLocaleString('en-IN')}
-          </div>
-        )}
-        <div className="text-right hidden sm:block">
-          <p className="text-xs text-muted-foreground">{answeredCount} of {questionsList.length} answered</p>
-          <div className="w-24 h-1.5 bg-muted rounded-full mt-1.5 overflow-hidden">
-            <div className="h-full gradient-green rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-      </div>
-
-      {/* Question card */}
+      {/* Single-Viewport Question & Answer Card */}
       <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
-        <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-6 pt-5 transition-colors">
-          <ChevronLeft size={16} /> Back to Model
-        </button>
+        {/* Card Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-border/60 bg-slate-50/50">
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-1 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ChevronLeft size={15} /> Back to Model
+          </button>
 
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-1">
-            <h2 className="text-xl font-bold text-foreground">Device Condition</h2>
-            <span className="text-xs text-muted-foreground font-medium">Question {Math.min(activeQ + 1, questionsList.length)} of {questionsList.length}</span>
-          </div>
-          <p className="text-sm text-muted-foreground mb-5">Answer honestly for the most accurate price</p>
-
-          {/* Question tabs */}
-          <div className="flex gap-1.5 mb-6 overflow-x-auto scrollbar-hide pb-1">
+          {/* Compact Question Step Pills */}
+          <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide">
             {questionsList.map((q, i) => {
               const answered = !!sellState.answers[q.id];
               return (
-                <button key={`qtab-${q.id}`} onClick={() => setActiveQ(i)}
-                  className={`flex-shrink-0 w-7 h-7 rounded-lg text-xs font-bold transition-all ${
-                    i === activeQ ? 'bg-primary text-white' : answered ? 'bg-primary-100 text-primary' : 'bg-muted text-muted-foreground'
-                  }`}>
-                  {answered ? '✓' : i + 1}
+                <button
+                  key={`qtab-${q.id}`}
+                  type="button"
+                  onClick={() => setActiveQ(i)}
+                  className={`flex-shrink-0 w-6 h-6 rounded-md text-[11px] font-bold transition-all ${
+                    i === activeQ
+                      ? 'bg-primary text-white shadow-sm'
+                      : answered
+                        ? 'bg-primary-100 text-primary'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  }`}
+                >
+                  {answered && i !== activeQ ? '✓' : i + 1}
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* Active question */}
-          {questionsList.map((q, qi) => qi === activeQ && (
-            <div key={`q-${q.id}`} className="fade-in">
-              <h3 className="text-base font-bold text-foreground mb-1">{q.question}</h3>
-              <p className="text-xs text-muted-foreground mb-5">{q.subtext}</p>
+        {/* Active Question Body — Fixed min-height so next question appears in exact same space */}
+        {currentQuestion && (
+          <div key={`q-${currentQuestion.id}`} className="p-5 flex flex-col justify-between min-h-[290px] fade-in">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  Question {activeQ + 1} of {questionsList.length}
+                </span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-foreground leading-snug">
+                {currentQuestion.question}
+              </h3>
+              {currentQuestion.subtext && (
+                <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 mb-4">
+                  {currentQuestion.subtext}
+                </p>
+              )}
 
-              {/* Answer cards — with direct selection and full inline details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                {q.options.map((opt: any) => {
-                  const selected = sellState.answers[q.id] === opt.id;
+              {/* Compact 2-Column Answer Grid — fits without scrolling */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                {currentQuestion.options.map((opt: any) => {
+                  const selected = sellState.answers[currentQuestion.id] === opt.id;
                   return (
                     <button
                       key={`opt-${opt.id}`}
                       type="button"
-                      onClick={() => handleAnswer(q.id, opt.id, opt.adjustment)}
-                      className={`relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 text-center transition-all duration-150 btn-press group cursor-pointer ${
+                      onClick={() => handleAnswer(currentQuestion.id, opt.id, opt.adjustment)}
+                      className={`relative flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all duration-150 btn-press group cursor-pointer ${
                         selected
                           ? 'border-primary bg-primary-50/80 shadow-green ring-2 ring-primary/20'
                           : 'border-border bg-white hover:border-primary/50 hover:bg-primary-50/20'
                       }`}
                     >
-                      {/* Check badge */}
-                      {selected && (
-                        <div className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center shadow-sm">
-                          <span className="text-white text-xs font-bold leading-none">✓</span>
-                        </div>
-                      )}
-
-                      {/* Illustration */}
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl transition-all ${selected ? 'bg-primary/10' : 'bg-gray-50 group-hover:bg-primary/5'}`}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 transition-all ${
+                        selected ? 'bg-primary/15' : 'bg-gray-50 group-hover:bg-primary/5'
+                      }`}>
                         {opt.illustration}
                       </div>
-                      
-                      <p className={`text-sm font-bold leading-tight ${selected ? 'text-primary' : 'text-foreground'}`}>{opt.label}</p>
-                      <p className="text-xs text-muted-foreground leading-tight">{opt.desc}</p>
-                      
-                      {/* Detailed bullets shown directly inline */}
-                      {opt.bulletPoints && opt.bulletPoints.length > 0 && (
-                        <div className="w-full text-left space-y-1 mt-1 pt-2 border-t border-border/60">
-                          {opt.bulletPoints.map((bp: string, bpi: number) => (
-                            <p key={bpi} className="text-[11px] text-muted-foreground flex items-start gap-1 leading-tight">
-                              <span className="text-primary font-bold text-[9px] mt-0.5">•</span>
-                              <span>{bp}</span>
-                            </p>
-                          ))}
-                        </div>
-                      )}
 
-                      {opt.adjustment !== 0 && (
-                        <span className={`text-xs font-black px-2.5 py-0.5 rounded-full mt-auto ${opt.adjustment > 0 ? 'bg-primary-100 text-primary' : 'bg-amber-50 text-amber-700'}`}>
-                          {opt.adjustment > 0 ? '+ * * *' : '- * * *'}
-                        </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className={`text-sm font-bold leading-tight truncate ${selected ? 'text-primary' : 'text-foreground'}`}>
+                            {opt.label}
+                          </p>
+                          {opt.adjustment !== 0 && (
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${
+                              opt.adjustment > 0 ? 'bg-primary-100 text-primary' : 'bg-amber-50 text-amber-700'
+                            }`}>
+                              {opt.adjustment > 0 ? '+ * * *' : '- * * *'}
+                            </span>
+                          )}
+                        </div>
+                        {opt.desc && (
+                          <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                            {opt.desc}
+                          </p>
+                        )}
+                      </div>
+
+                      {selected && (
+                        <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-[11px] font-bold leading-none">✓</span>
+                        </div>
                       )}
                     </button>
                   );
                 })}
               </div>
+            </div>
 
-              {/* Navigation */}
-              <div className="flex items-center justify-between mt-6 pt-4 border-t border-border/60">
-                <button onClick={() => setActiveQ(q => Math.max(q - 1, 0))} disabled={activeQ === 0}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                  <ChevronLeft size={14} /> Previous Question
-                </button>
+            {/* Compact Navigation Footer */}
+            <div className="flex items-center justify-between mt-5 pt-3.5 border-t border-border/60">
+              <button
+                type="button"
+                onClick={() => setActiveQ(q => Math.max(q - 1, 0))}
+                disabled={activeQ === 0}
+                className="flex items-center gap-1 px-3.5 py-2 rounded-xl border border-border text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={14} /> Previous
+              </button>
 
-                <div className="flex items-center gap-2">
-                  {activeQ < questionsList.length - 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => setActiveQ(q => q + 1)}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
-                    >
-                      Skip Question →
-                    </button>
-                  ) : (
-                    <button onClick={onNext} className="flex items-center gap-2 px-6 py-2.5 gradient-green text-white rounded-xl font-bold text-sm shadow-green btn-press">
-                      Reveal Final Quote →
-                    </button>
-                  )}
-                </div>
+              <div className="flex items-center gap-2">
+                {activeQ < questionsList.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveQ(q => q + 1)}
+                    className="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-slate-100 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
+                  >
+                    Skip →
+                  </button>
+                ) : null}
+                {(answeredCount >= 1 || activeQ === questionsList.length - 1) && (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="flex items-center gap-1.5 px-4 py-2 gradient-green text-white rounded-xl font-bold text-xs sm:text-sm shadow-green btn-press"
+                  >
+                    Get Final Quote →
+                  </button>
+                )}
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
-
-      {/* Continue button — reveal final quote on checkout */}
-      {(allAnswered || activeQ === questionsList.length - 1 || Object.keys(sellState.answers).length >= 1) && (
-        <div className="fade-in">
-          <button onClick={onNext} className="w-full py-4 gradient-green text-white rounded-2xl font-bold text-base shadow-green btn-press flex items-center justify-center gap-2">
-            <span>🎉 Reveal Guaranteed Final Quote on Checkout →</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }
