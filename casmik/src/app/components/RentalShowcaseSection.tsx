@@ -43,41 +43,33 @@ export default function RentalShowcaseSection() {
 
   const displayedCameras = cameras
     .filter((c) => selectedCategory === 'all' || c.category === selectedCategory)
-    .slice(0, 6);
+    .slice(0, 3);
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-b from-slate-900 to-slate-950 text-white relative overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
+    <section className="py-7 sm:py-10 bg-gradient-to-b from-slate-900 to-slate-950 text-white relative overflow-hidden">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 relative z-10">
         {/* Header Strip */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-[11px] font-black uppercase tracking-wider text-rose-400 mb-3">
-              <Camera size={13} className="text-rose-400" />
-              Camera &amp; Cinema Equipment Rental
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Rent Pro Cinema &amp; Mirrorless Gear
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-              Equip your shoot with calibrated Sony FX3, Canon R5, Nikon Z8, cinema glass &amp; gimbals. Delivered straight to your shoot location.
+            <p className="text-xs text-slate-400 mt-0.5">
+              Calibrated bodies, lenses &amp; gimbals delivered to your shoot location.
             </p>
           </div>
 
           <Link
             href="/rental-cameras"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-extrabold transition-all group shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold transition-all shrink-0"
           >
-            <span>Explore All Rental Gear</span>
-            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            <span>All Rentals</span>
+            <ArrowRight size={13} />
           </Link>
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {categories.map((cat) => (
             <button
               key={cat.id}

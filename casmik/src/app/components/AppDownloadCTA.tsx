@@ -101,46 +101,41 @@ export default function AppDownloadCTA() {
   const activeDevice = previewDevices.find((d) => d.id === activeTab) || previewDevices[0];
 
   return (
-    <section className="bg-slate-50 pt-8 pb-16 sm:pb-20 w-full overflow-hidden">
+    <section className="bg-slate-50 pt-6 pb-10 w-full overflow-hidden">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Floating App Showcase Card */}
-        <div className="relative rounded-3xl bg-gradient-to-br from-slate-950 via-[#0a101f] to-slate-900 border border-slate-800/90 shadow-2xl p-6 sm:p-10 lg:p-12 overflow-hidden text-white">
+        <div className="relative rounded-3xl bg-gradient-to-br from-slate-950 via-[#0a101f] to-slate-900 border border-slate-800/90 shadow-xl p-6 sm:p-8 overflow-hidden text-white">
           
-          {/* Dynamic ambient background glows inside the card */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute top-1/3 -left-20 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             
-            {/* Left Column: Heading, Value Props & Download Badges */}
+            {/* Left Column */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/20 text-xs font-bold text-primary mb-5 border border-primary/30 shadow-sm backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-[11px] font-bold text-primary mb-3 border border-primary/30">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                OFFICIAL CAMSIK RECOMMERCE APP • IOS &amp; ANDROID
+                CAMSIK APP • iOS &amp; ANDROID
               </div>
 
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-4 leading-tight">
-                Trade, Buy &amp; Sell Tech Smarter with the{' '}
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white mb-2.5 leading-tight">
+                Trade Smarter with the{' '}
                 <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-primary bg-clip-text text-transparent">
                   Camsik App
                 </span>
               </h2>
 
-              <p className="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed max-w-2xl font-medium">
-                Run automated 45-point AI hardware diagnostics for Smartphones, MacBooks, Laptops, Tablets, DSLRs &amp; Creator Gear. Check real-time battery health, shutter counts, sensor grades, get instant guaranteed quotes, and track your doorstep technician in real time.
+              <p className="text-slate-300 text-xs sm:text-sm mb-5 max-w-xl">
+                Run 45-point AI diagnostics, get instant quotes, and track your doorstep pickup live.
               </p>
 
               {/* Ratings & Social Proof */}
-              <div className="flex flex-wrap items-center gap-4 mb-8 bg-slate-900/80 border border-slate-800 p-3 rounded-2xl w-fit">
+              <div className="flex flex-wrap items-center gap-3 mb-5 bg-slate-900/80 border border-slate-800 px-3 py-2 rounded-xl w-fit">
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={`app-star-${s}`} size={16} className="text-amber-400 fill-amber-400" />
+                    <Star key={`app-star-${s}`} size={14} className="text-amber-400 fill-amber-400" />
                   ))}
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-slate-200">
-                  <strong className="text-white font-black">4.9/5 Rating</strong> (35,000+ Reviews) &bull; <span className="text-emerald-400 font-bold">2,50,000+ Users &amp; Creators Trust Us</span>
+                <span className="text-xs font-semibold text-slate-200">
+                  <strong className="text-white font-black">4.9/5</strong> (35K+ Reviews) &bull; <span className="text-emerald-400 font-bold">2.5L+ Users</span>
                 </span>
               </div>
 

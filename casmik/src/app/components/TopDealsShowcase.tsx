@@ -208,32 +208,12 @@ export default function TopDealsShowcase() {
   }, [activeCategory]);
 
   return (
-    <section id="top-deals-section" className="py-8 lg:py-12 bg-slate-50/80 border-b border-slate-200/80">
+    <section id="top-deals-section" className="py-6 lg:py-8 bg-slate-50/80 border-b border-slate-200/80">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Top Header Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-6 gap-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-4 gap-3">
           <div>
-            {/* Dynamic Status Pill */}
-            {dealMode === 'sell' && (
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100/80 border border-emerald-300 text-xs font-black text-emerald-800 mb-2.5">
-                <Zap size={13} className="text-emerald-600 fill-emerald-600" />
-                <span>HIGHEST RESALE PAYOUTS FOR TECH &amp; CAMERAS THIS WEEK</span>
-              </div>
-            )}
-            {dealMode === 'buy' && (
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-100/80 border border-indigo-300 text-xs font-black text-indigo-800 mb-2.5">
-                <Sparkles size={13} className="text-indigo-600 fill-indigo-600" />
-                <span>45-POINT CERTIFIED REFURBISHED DEALS WITH WARRANTY</span>
-              </div>
-            )}
-            {dealMode === 'exchange' && (
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-100/80 border border-purple-300 text-xs font-black text-purple-800 mb-2.5">
-                <ArrowLeftRight size={13} className="text-purple-600" />
-                <span>POPULAR 1-STEP TRADE-IN COMBOS + EXTRA ₹5,000 BONUS</span>
-              </div>
-            )}
-
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
               {dealMode === 'sell' && (
                 <>
                   Top Selling{' '}
@@ -260,10 +240,10 @@ export default function TopDealsShowcase() {
               )}
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              {dealMode === 'sell' && 'Get guaranteed peak payouts with free doorstep pickup across 200+ cities in India'}
-              {dealMode === 'buy' && 'Pre-owned phones, MacBooks, iPads & DSLRs tested with 6–12 months warranty'}
-              {dealMode === 'exchange' && 'Trade your current phone, laptop or camera for a modern upgrade with zero hassle'}
+            <p className="text-xs text-slate-500 mt-0.5">
+              {dealMode === 'sell' && 'Guaranteed payouts with free doorstep pickup in 200+ cities'}
+              {dealMode === 'buy' && '45-point certified devices with 6–12 months warranty'}
+              {dealMode === 'exchange' && '1-step doorstep upgrade with extra trade-in bonus'}
             </p>
           </div>
 

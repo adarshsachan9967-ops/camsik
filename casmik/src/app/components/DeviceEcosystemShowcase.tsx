@@ -75,98 +75,52 @@ const pillars = [
 
 export default function DeviceEcosystemShowcase() {
   return (
-    <section className="py-10 lg:py-16 bg-white border-b border-slate-100 relative overflow-hidden">
+    <section className="py-7 lg:py-10 bg-white border-b border-slate-100 relative overflow-hidden">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold uppercase tracking-wider mb-2.5">
-            <Sparkles size={13} className="text-purple-600" />
-            Complete ReCommerce Ecosystem
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            One Platform to <span className="bg-gradient-to-r from-emerald-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Sell, Buy &amp; Exchange</span> All Tech
+        <div className="text-center max-w-2xl mx-auto mb-6">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            One Platform to <span className="bg-gradient-to-r from-emerald-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Sell, Buy &amp; Exchange</span>
           </h2>
-          <p className="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
-            Whether upgrading your daily smartphone, liquidating studio gear, or picking up a certified MacBook, Camsik delivers peak value with 100% security.
+          <p className="text-slate-600 mt-1 text-xs sm:text-sm">
+            Smartphones, laptops, cameras, and tablets with instant quotes and warranty.
           </p>
         </div>
 
-        {/* 4 Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {pillars.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.id}
-                className={`rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group ${item.borderGlow} hover:-translate-y-1`}
+                className={`rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group ${item.borderGlow}`}
               >
                 <div>
-                  {/* Top Bar: Icon + Tag */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
-                      <Icon size={24} />
+                  <div className="flex items-center justify-between mb-2.5">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} text-white flex items-center justify-center`}>
+                      <Icon size={20} />
                     </div>
-                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                       {item.tag}
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                    {item.category}
-                  </span>
-                  <h3 className="text-lg font-black text-slate-900 mb-2">
+                  <h3 className="text-base font-black text-slate-900 mb-1">
                     {item.headline}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                  <p className="text-xs text-slate-600 leading-snug line-clamp-2 mb-3">
                     {item.description}
                   </p>
-
-                  {/* Brand Pills */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {item.brands.map((b) => (
-                      <span
-                        key={b}
-                        className="px-2 py-0.5 rounded-md bg-slate-50 text-[10px] font-semibold text-slate-600 border border-slate-100"
-                      >
-                        {b}
-                      </span>
-                    ))}
-                  </div>
                 </div>
 
-                {/* 3 Quick Action Links */}
-                <div className="pt-4 border-t border-slate-100 space-y-2">
-                  <Link
-                    href={item.sellUrl}
-                    className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <Zap size={13} className="text-emerald-600" />
-                      Sell for Instant Cash
-                    </span>
-                    <ArrowRight size={13} />
+                <div className="pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center">
+                  <Link href={item.sellUrl} className="py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-bold transition-colors">
+                    Sell
                   </Link>
-
-                  <Link
-                    href={item.buyUrl}
-                    className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <ShoppingBag size={13} className="text-indigo-600" />
-                      Buy Certified Refurbished
-                    </span>
-                    <ArrowRight size={13} />
+                  <Link href={item.buyUrl} className="py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold transition-colors">
+                    Buy
                   </Link>
-
-                  <Link
-                    href={item.exchangeUrl}
-                    className="flex items-center justify-between p-2 rounded-xl text-xs font-bold text-purple-700 hover:bg-purple-50 transition-colors"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <RefreshCw size={13} className="text-purple-600" />
-                      1-Step Device Exchange
-                    </span>
-                    <ArrowRight size={13} />
+                  <Link href={item.exchangeUrl} className="py-1.5 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-[11px] font-bold transition-colors">
+                    Swap
                   </Link>
                 </div>
               </div>

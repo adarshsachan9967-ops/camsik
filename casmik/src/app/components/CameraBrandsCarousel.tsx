@@ -175,20 +175,16 @@ export default function CameraBrandsCarousel() {
   };
 
   return (
-    <section className="py-8 lg:py-10 bg-white border-y border-border/60 overflow-hidden">
+    <section className="py-6 lg:py-8 bg-white border-y border-border/60 overflow-hidden">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        {/* Header with Badges */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold uppercase tracking-wider mb-2.5">
-              <Sparkles size={12} className="text-purple-600" />
-              Supported Manufacturers
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Top Tech &amp; Camera Brands We Buy, Sell &amp; Exchange
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              Top Tech &amp; Camera Brands
             </h2>
-            <p className="text-slate-500 text-xs sm:text-sm mt-1">
-              Guaranteed top valuations and certified inventory across Apple, Samsung, Dell, HP, Lenovo, Sony, Canon, and DJI.
+            <p className="text-slate-500 text-xs mt-0.5">
+              Apple, Samsung, Dell, HP, Lenovo, Sony, Canon &amp; DJI
             </p>
           </div>
 

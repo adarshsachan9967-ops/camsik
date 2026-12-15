@@ -158,23 +158,19 @@ export default function CustomerVideoReviewsCarousel() {
 
   return (
     <section 
-      className="py-10 lg:py-16 bg-gradient-to-b from-slate-50 via-white to-slate-50 overflow-hidden relative"
+      className="py-7 lg:py-10 bg-gradient-to-b from-slate-50 via-white to-slate-50 overflow-hidden relative"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        {/* Header with Badges */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold uppercase tracking-wider mb-2.5">
-              <Sparkles size={13} className="text-purple-600" />
-              Real Stories from Verified Users
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Customer Video Reviews &amp; Stories
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              Customer Video Reviews
             </h2>
-            <p className="text-slate-600 mt-2 text-sm sm:text-base max-w-2xl">
-              Hear directly from creators, professionals, and users who sold, bought, or exchanged smartphones, MacBooks, DSLRs, and tablets on Camsik with instant bank payouts.
+            <p className="text-slate-600 mt-0.5 text-xs sm:text-sm">
+              Real stories from creators and users across India.
             </p>
           </div>
 

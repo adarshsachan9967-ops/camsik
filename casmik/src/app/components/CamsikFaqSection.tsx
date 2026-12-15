@@ -203,9 +203,9 @@ export default function CamsikFaqSection() {
         </div>
 
         {/* FAQ Accordion List */}
-        <div className="w-full space-y-3">
+        <div className="w-full space-y-2.5">
           {filteredFaqs.length > 0 ? (
-            filteredFaqs.map((faq) => {
+            filteredFaqs.slice(0, 4).map((faq) => {
               const isOpen = openIds.has(faq.id);
               return (
                 <div

@@ -6,20 +6,16 @@ import { categories } from '@/lib/casmikData';
 
 export default function CameraCategoryBar() {
   return (
-    <section className="py-8 sm:py-10 bg-white border-b border-slate-100">
+    <section className="py-6 sm:py-8 bg-white border-b border-slate-100">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-6 gap-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 mb-2">
-              <Sparkles size={12} className="text-purple-600" />
-              <span>SUPPORTED ELECTRONICS &amp; OPTICS</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Explore All <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent">8 Tech Categories</span>
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              Explore <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent">8 Tech Categories</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Select your gadget category to calculate instant AI sell value, browse certified refurbished units, or initiate exchange
+            <p className="text-xs text-slate-500 mt-0.5">
+              Pick a category to get an instant sell quote or browse deals
             </p>
           </div>
 

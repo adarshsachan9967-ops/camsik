@@ -83,18 +83,14 @@ export default function CompetitiveComparisonTable() {
   const [mobileTab, setMobileTab] = React.useState<'all' | 'offline' | 'classifieds'>('all');
 
   return (
-    <section className="py-8 lg:py-12 bg-white relative overflow-hidden w-full max-w-full">
+    <section className="py-6 lg:py-8 bg-white relative overflow-hidden w-full max-w-full">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-        <div className="text-center max-w-3xl mx-auto mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-800 text-xs font-bold uppercase tracking-wider mb-2 border border-slate-200">
-            <Sparkles size={13} className="text-purple-600" />
-            Honest Market Comparison
-          </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
-            Why Smart Customers Choose <span className="bg-gradient-to-r from-emerald-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Camsik</span>
+        <div className="text-center max-w-2xl mx-auto mb-5">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
+            Why Customers Choose <span className="bg-gradient-to-r from-emerald-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Camsik</span>
           </h2>
-          <p className="text-slate-500 mt-2 text-xs sm:text-sm lg:text-base max-w-xl mx-auto">
-            See how buying, selling, or exchanging tech on Camsik compares against traditional offline shops and risky classifieds.
+          <p className="text-slate-500 mt-1 text-xs sm:text-sm">
+            Camsik vs offline shops and classifieds.
           </p>
         </div>
 

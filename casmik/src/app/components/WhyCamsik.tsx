@@ -92,53 +92,37 @@ const reasons = [
 
 export default function WhyCamsik() {
   return (
-    <section id="why-us" className="py-10 lg:py-16 bg-white relative overflow-hidden">
-      {/* Subtle background decoration */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-
+    <section id="why-us" className="py-7 lg:py-10 bg-white relative overflow-hidden">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 relative">
-        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold uppercase tracking-wider mb-2.5">
-            <Sparkles size={13} className="text-purple-600" />
-            The Camsik Advantage
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Why Over 2.5 Lakh Customers Trust <span className="text-primary">Camsik</span>
+        <div className="text-center max-w-2xl mx-auto mb-6">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Why 2.5 Lakh+ Customers Trust <span className="text-primary">Camsik</span>
           </h2>
-          <p className="text-slate-600 mt-2 text-sm sm:text-base leading-relaxed">
-            Experience the safest, fastest, and most transparent platform to buy, sell, and exchange smartphones, laptops, MacBooks, tablets, and DSLR cameras with zero hassle.
+          <p className="text-slate-600 mt-1 text-xs sm:text-sm">
+            Safe, fast, and transparent tech trade-in with instant payouts.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {reasons.map((reason) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {reasons.slice(0, 6).map((reason) => {
             const Icon = reason.icon;
             return (
               <div
                 key={reason.id}
-                className="flex flex-col justify-between p-6 sm:p-7 rounded-3xl border border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
+                className="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-md transition-all"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${reason.color} group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon size={22} />
-                    </div>
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-slate-600">
-                      {reason.badge}
-                    </span>
+                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${reason.color}`}>
+                  <Icon size={18} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <h3 className="font-bold text-slate-900 text-sm truncate">
+                      {reason.title}
+                    </h3>
                   </div>
-
-                  <h3 className="font-extrabold text-slate-900 text-base sm:text-lg mb-2 group-hover:text-primary transition-colors">
-                    {reason.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-snug line-clamp-2">
                     {reason.desc}
                   </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                  Learn more about our standards &rarr;
                 </div>
               </div>
             );
