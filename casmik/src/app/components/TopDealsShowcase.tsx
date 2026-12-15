@@ -185,6 +185,29 @@ export default function TopDealsShowcase() {
     }
   };
 
+  const resolveProductImage = (name: string, src: string, categoryId: string) => {
+    const lower = name.toLowerCase();
+    if (lower.includes('canon eos rp')) return '/assets/images/refurbished/canon-eos-rp.jpg';
+    if (lower.includes('canon eos r')) return '/assets/images/refurbished/canon-eos-r.webp';
+    if (lower.includes('sony alpha a7')) return '/assets/images/refurbished/sony-a7.jpg';
+    if (lower.includes('nikon z 50') || lower.includes('nikon z50') || lower.includes('nikon z30')) return '/assets/images/refurbished/nikon-z50ii.png';
+    if (lower.includes('fujifilm x-t')) return '/assets/images/refurbished/fujifilm-xt5.jpg';
+    if (lower.includes('16-35') || lower.includes('16–35')) return '/assets/images/refurbished/sony-1635gm.jpg';
+    if (lower.includes('iphone 15 pro')) return '/assets/images/refurbished/iphone-15-pro.png';
+    if (lower.includes('iphone 14 pro')) return '/assets/images/refurbished/iphone-14-pro-max.png';
+    if (lower.includes('iphone 13 pro')) return '/assets/images/refurbished/iphone-13-pro-max.png';
+    if (lower.includes('s24 ultra')) return '/assets/images/refurbished/galaxy-s24-ultra.png';
+    if (lower.includes('macbook air')) return '/assets/images/refurbished/macbook-air-m2.png';
+    if (lower.includes('macbook pro')) return '/assets/images/refurbished/macbook-pro-14.png';
+    if (lower.includes('dell xps')) return '/assets/images/refurbished/dell-xps-15.png';
+    if (lower.includes('ipad pro')) return '/assets/images/refurbished/ipad-pro-m2.jpg';
+    if (lower.includes('galaxy tab')) return '/assets/images/refurbished/galaxy-tab-s9.jpg';
+    if (lower.includes('pixel 8')) return '/assets/images/refurbished/pixel-8-pro.png';
+    if (lower.includes('oneplus 12')) return '/assets/images/refurbished/oneplus-12.png';
+    if (src && !src.includes('camsik.com/img/')) return src;
+    return getCategoryFallback(categoryId);
+  };
+
   // Filter products based on active category & mode
   const filteredSellProducts = useMemo(() => {
     if (activeCategory === 'all') return deviceModels;
@@ -400,12 +423,13 @@ export default function TopDealsShowcase() {
                   {/* Product Image */}
                   <div className="w-full h-44 rounded-xl bg-slate-50 p-3 flex items-center justify-center overflow-hidden mb-4 border border-slate-100">
                     <img
-                      src={prod.image}
+                      src={resolveProductImage(prod.name, prod.image, prod.categoryId)}
                       alt={prod.alt}
                       className="max-w-full max-h-full object-contain group-hover:scale-108 transition-transform duration-300 filter drop-shadow-sm"
                       onError={(e) => {
                         const fallback = getCategoryFallback(prod.categoryId);
-                        if (e.currentTarget.src !== fallback) {
+                        if (!e.currentTarget.dataset.fallbackApplied) {
+                          e.currentTarget.dataset.fallbackApplied = '1';
                           e.currentTarget.src = fallback;
                         }
                       }}
@@ -476,12 +500,13 @@ export default function TopDealsShowcase() {
                   {/* Product Image */}
                   <div className="w-full h-44 rounded-xl bg-slate-50 p-3 flex items-center justify-center overflow-hidden mb-4 border border-slate-100">
                     <img
-                      src={prod.image}
+                      src={resolveProductImage(prod.model, prod.image, prod.category)}
                       alt={prod.model}
                       className="max-w-full max-h-full object-contain group-hover:scale-108 transition-transform duration-300 filter drop-shadow-sm"
                       onError={(e) => {
                         const fallback = getCategoryFallback(prod.category);
-                        if (e.currentTarget.src !== fallback) {
+                        if (!e.currentTarget.dataset.fallbackApplied) {
+                          e.currentTarget.dataset.fallbackApplied = '1';
                           e.currentTarget.src = fallback;
                         }
                       }}
@@ -556,12 +581,13 @@ export default function TopDealsShowcase() {
                   {/* Product Image */}
                   <div className="w-full h-44 rounded-xl bg-slate-50 p-3 flex items-center justify-center overflow-hidden mb-4 border border-slate-100">
                     <img
-                      src={deal.image}
+                      src={resolveProductImage(deal.name, deal.image, deal.categoryId)}
                       alt={deal.name}
                       className="max-w-full max-h-full object-contain group-hover:scale-108 transition-transform duration-300 filter drop-shadow-sm"
                       onError={(e) => {
                         const fallback = getCategoryFallback(deal.categoryId);
-                        if (e.currentTarget.src !== fallback) {
+                        if (!e.currentTarget.dataset.fallbackApplied) {
+                          e.currentTarget.dataset.fallbackApplied = '1';
                           e.currentTarget.src = fallback;
                         }
                       }}
