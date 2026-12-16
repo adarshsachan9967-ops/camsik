@@ -532,41 +532,49 @@ export default function BuyRefurbishedPage() {
             <span>Back to All Devices</span>
           </button>
 
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden p-6 sm:p-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-              {/* Left Column: Image Gallery (matches Screenshot 3) */}
-              <div className="lg:col-span-6 flex flex-col items-center">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-5 sm:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              {/* Left Column: Sticky Interactive Angle Photo Gallery */}
+              <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center">
                 {/* Main Active Image Showcase */}
-                <div className="relative w-full aspect-square max-w-[420px] rounded-2xl bg-slate-50 border border-slate-200/80 p-6 flex items-center justify-center mb-4 overflow-hidden">
+                <div className="relative w-full aspect-square max-w-[400px] rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-center justify-center mb-3 overflow-hidden group">
                   <img
                     key={`${selectedProduct.id}-${activeImageIndex}`}
                     src={selectedProduct.gallery && selectedProduct.gallery[activeImageIndex] ? selectedProduct.gallery[activeImageIndex] : selectedProduct.image}
                     alt={`${selectedProduct.brand} ${selectedProduct.model} - ${selectedProduct.color}`}
-                    className="max-w-full max-h-full object-contain filter drop-shadow-md transition-all duration-300"
+                    className="max-w-full max-h-full object-contain filter drop-shadow-md transition-all duration-300 group-hover:scale-105"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = '/assets/images/categories/dslr.png';
                     }}
                   />
-                  <div className="absolute top-3 left-3">
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${conditionBadgeColor(selectedProduct.condition)}`}>
                       {selectedProduct.condition}
                     </span>
+                    {selectedProduct.unitCode && (
+                      <span className="text-[11px] font-mono font-bold px-2 py-1 rounded-full bg-slate-900 text-white">
+                        #{selectedProduct.unitCode}
+                      </span>
+                    )}
                   </div>
                   <div className="absolute top-3 right-3">
                     <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-white">
                       {selectedProduct.discount}% OFF
                     </span>
                   </div>
-                  {/* Selected Color & Storage Badge on Image */}
+                  {/* Angle Counter & Color/Storage Pill */}
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs border border-slate-200/80 text-[11px] font-bold text-slate-700 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>{selectedProduct.color} · {selectedProduct.storage}</span>
+                    {selectedProduct.gallery && selectedProduct.gallery.length > 1 && (
+                      <span className="text-slate-400">· {activeImageIndex + 1}/{selectedProduct.gallery.length}</span>
+                    )}
                   </div>
                 </div>
 
-                {/* Clickable Thumbnails Underneath */}
-                <div className="flex items-center gap-3 w-full max-w-[420px] justify-center overflow-x-auto py-1">
+                {/* Clickable Angle Thumbnails Underneath */}
+                <div className="flex items-center gap-2.5 w-full max-w-[400px] justify-center overflow-x-auto py-1">
                   {(selectedProduct.gallery && selectedProduct.gallery.length > 0 ? selectedProduct.gallery : [selectedProduct.image]).map((img, idx) => {
                     const isSelected = activeImageIndex === idx;
                     return (
@@ -574,9 +582,9 @@ export default function BuyRefurbishedPage() {
                         key={`${selectedProduct.id}-thumb-${idx}`}
                         type="button"
                         onClick={() => setActiveImageIndex(idx)}
-                        className={`w-20 h-20 rounded-xl bg-slate-50 p-2 border transition-all flex items-center justify-center cursor-pointer shrink-0 ${
+                        className={`relative w-16 h-16 rounded-xl bg-slate-50 p-1.5 border transition-all flex items-center justify-center cursor-pointer shrink-0 ${
                           isSelected
-                            ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white shadow-sm'
+                            ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white shadow-sm scale-105'
                             : 'border-slate-200 hover:border-slate-300 bg-white/50'
                         }`}
                       >
@@ -589,21 +597,35 @@ export default function BuyRefurbishedPage() {
                             e.currentTarget.src = '/assets/images/categories/dslr.png';
                           }}
                         />
+                        <span className="absolute bottom-0.5 right-1 text-[9px] font-bold text-slate-400">
+                          {idx === 0 ? 'Main' : `#${idx + 1}`}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Right Column: Product Info & Metrics (matches Screenshot 3) */}
-              <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+              {/* Right Column: Product Info & Metrics */}
+              <div className="lg:col-span-7 flex flex-col justify-between space-y-5">
                 <div>
-                  {/* Condition Pill & Note */}
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200 mb-3">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span>{selectedProduct.condition}</span>
-                    <span className="text-emerald-600/70">·</span>
-                    <span className="font-medium text-emerald-800">{selectedProduct.conditionNote}</span>
+                  {/* Condition Pill, Unit Code & Dents */}
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span>{selectedProduct.condition}</span>
+                      {selectedProduct.dents && (
+                        <>
+                          <span className="text-emerald-600/70">·</span>
+                          <span>{selectedProduct.dents}</span>
+                        </>
+                      )}
+                    </div>
+                    {selectedProduct.unitCode && (
+                      <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-mono font-bold border border-slate-200">
+                        Unit #{selectedProduct.unitCode}
+                      </span>
+                    )}
                   </div>
 
                   {/* Title & Storage/Color */}

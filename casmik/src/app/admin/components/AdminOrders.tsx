@@ -776,6 +776,49 @@ export default function AdminOrders({
     }
   };
 
+  const typeCounts = {
+    all: orderList.length,
+    sell: orderList.filter(o => o.type === 'sell').length,
+    buy: orderList.filter(o => o.type === 'buy').length,
+    exchange: orderList.filter(o => o.type === 'exchange').length,
+  };
+
+  const getOrderTypeMeta = (type: string) => {
+    switch (type) {
+      case 'sell':
+        return { label: 'Sell (Pickup)', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: '💰' };
+      case 'buy':
+        return { label: 'Refurbished', badge: 'bg-indigo-50 text-indigo-700 border border-indigo-200', icon: '🛍️' };
+      case 'exchange':
+        return { label: 'Exchange', badge: 'bg-purple-50 text-purple-700 border border-purple-200', icon: '🔄' };
+      case 'repair':
+        return { label: 'Repair', badge: 'bg-amber-50 text-amber-700 border border-amber-200', icon: '🔧' };
+      case 'rent':
+        return { label: 'Rental', badge: 'bg-rose-50 text-rose-700 border border-rose-200', icon: '📷' };
+      default:
+        return { label: type, badge: 'bg-gray-100 text-gray-700 border border-gray-200', icon: '📦' };
+    }
+  };
+
+  const getNextStepStatus = (status: OrderStatus): { next: OrderStatus; label: string } | null => {
+    switch (status) {
+      case 'created':
+      case 'assigned':
+        return { next: 'accepted', label: 'Accept →' };
+      case 'accepted':
+        return { next: 'pickup_scheduled', label: 'Schedule →' };
+      case 'pickup_scheduled':
+        return { next: 'picked_up', label: 'Mark Picked →' };
+      case 'picked_up':
+      case 'in_transit':
+        return { next: 'inspection', label: 'Inspect →' };
+      case 'inspection':
+        return { next: 'completed', label: 'Complete ✓' };
+      default:
+        return null;
+    }
+  };
+
   const stats = {
     total: orderList.length,
     pending: orderList.filter(o => ['created', 'assigned'].includes(o.status)).length,
@@ -806,7 +849,36 @@ export default function AdminOrders({
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Order Type Differentiation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
+        {[
+          { id: 'all', label: 'All Orders', count: typeCounts.all, icon: '📋', activeClass: 'bg-slate-900 text-white shadow-sm' },
+          { id: 'sell', label: 'Sell Orders', count: typeCounts.sell, icon: '💰', activeClass: 'bg-emerald-600 text-white shadow-sm' },
+          { id: 'buy', label: 'Refurbished (Buy)', count: typeCounts.buy, icon: '🛍️', activeClass: 'bg-indigo-600 text-white shadow-sm' },
+          { id: 'exchange', label: 'Exchange Orders', count: typeCounts.exchange, icon: '🔄', activeClass: 'bg-purple-600 text-white shadow-sm' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setFilterType(t.id)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${
+              filterType === t.id
+                ? t.activeClass
+                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <span>{t.icon}</span>
+            <span>{t.label}</span>
+            <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+              filterType === t.id ? 'bg-white/20 text-white' : 'bg-white text-gray-700 border border-gray-200'
+            }`}>
+              {t.count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* View Mode Tabs */}
       <div className="flex gap-2">
         {[{ id: 'list', label: '📋 Orders List' }, { id: 'live', label: '🔴 Live Tracker' }].map(tab => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
@@ -960,7 +1032,15 @@ export default function AdminOrders({
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`text-xs font-bold px-2 py-1 rounded-lg capitalize ${getTypeColor(order.type)}`}>{order.type}</span>
+                        {(() => {
+                          const meta = getOrderTypeMeta(order.type);
+                          return (
+                            <span className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg whitespace-nowrap ${meta.badge}`}>
+                              <span>{meta.icon}</span>
+                              <span>{meta.label}</span>
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-3.5">
                         <p className="font-bold text-gray-900 text-xs">₹{order.quotedPrice.toLocaleString('en-IN')}</p>
@@ -969,30 +1049,46 @@ export default function AdminOrders({
                         )}
                       </td>
                       <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                        <div className="relative inline-block">
-                          <select
-                            value={order.status}
-                            disabled={order.status === 'completed'}
-                            onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-lg border border-transparent ${order.status === 'completed' ? 'cursor-not-allowed opacity-90' : 'hover:border-gray-300 cursor-pointer'} appearance-none pr-6 transition-all ${getOrderStatusColor(order.status)}`}
-                          >
-                            {STATUS_OPTIONS.map(opt => {
-                              const curRank = STATUS_PROGRESSION[order.status] || 1;
-                              const optRank = STATUS_PROGRESSION[opt.value] || 1;
-                              const isPast = optRank < curRank && opt.value !== 'cancelled' && opt.value !== 'rejected';
-                              return (
-                                <option
-                                  key={opt.value}
-                                  value={opt.value}
-                                  disabled={isPast}
-                                  className={isPast ? "bg-gray-100 text-gray-400 italic" : "bg-white text-gray-800 font-semibold"}
-                                >
-                                  {opt.label} {isPast ? '(Passed)' : ''}
-                                </option>
-                              );
-                            })}
-                          </select>
-                          <ChevronDown size={11} className="absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="relative inline-block">
+                            <select
+                              value={order.status}
+                              disabled={order.status === 'completed'}
+                              onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                              className={`text-xs font-bold px-2.5 py-1 rounded-lg border border-transparent ${order.status === 'completed' ? 'cursor-not-allowed opacity-90' : 'hover:border-gray-300 cursor-pointer'} appearance-none pr-6 transition-all ${getOrderStatusColor(order.status)}`}
+                            >
+                              {STATUS_OPTIONS.map(opt => {
+                                const curRank = STATUS_PROGRESSION[order.status] || 1;
+                                const optRank = STATUS_PROGRESSION[opt.value] || 1;
+                                const isPast = optRank < curRank && opt.value !== 'cancelled' && opt.value !== 'rejected';
+                                return (
+                                  <option
+                                    key={opt.value}
+                                    value={opt.value}
+                                    disabled={isPast}
+                                    className={isPast ? "bg-gray-100 text-gray-400 italic" : "bg-white text-gray-800 font-semibold"}
+                                  >
+                                    {opt.label} {isPast ? '(Passed)' : ''}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                            <ChevronDown size={11} className="absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                          </div>
+                          {(() => {
+                            const nextStep = getNextStepStatus(order.status);
+                            if (!nextStep) return null;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(order.id, nextStep.next)}
+                                className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-[10px] font-bold transition-colors whitespace-nowrap"
+                                title={`Move to ${nextStep.label}`}
+                              >
+                                {nextStep.label}
+                              </button>
+                            );
+                          })()}
                         </div>
                       </td>
                       <td className="px-4 py-3.5">

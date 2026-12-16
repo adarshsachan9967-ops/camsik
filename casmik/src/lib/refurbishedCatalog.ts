@@ -12,11 +12,13 @@ export interface InspectionItem {
 
 export interface RefurbishedProduct {
   id: string;
+  unitCode?: string;
   modelId: string;
   brand: string;
   model: string;
   category: ProductCategory;
   condition: ProductCondition;
+  dents?: string;
   conditionNote: string;
   storage: string;
   color: string;

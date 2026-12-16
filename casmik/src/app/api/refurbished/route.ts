@@ -90,11 +90,13 @@ export async function POST(request: Request) {
 
     const newProduct: RefurbishedProduct = {
       id: id || `ref-${Date.now()}`,
+      unitCode: body.unitCode || `REF-${String(Date.now()).slice(-4)}`,
       modelId: body.modelId || model.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       brand,
       model,
       category: category || 'Smartphones',
       condition: condition || 'Superb',
+      dents: body.dents || 'None (Mint)',
       conditionNote: body.conditionNote || 'Certified authentic, 45-point testing passed',
       storage: body.storage || '128GB',
       color: body.color || 'Standard',

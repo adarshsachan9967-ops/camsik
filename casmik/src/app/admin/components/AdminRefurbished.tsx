@@ -51,11 +51,13 @@ export default function AdminRefurbished() {
   const [devices, setDevices] = useState<RefurbishedProduct[]>([]);
 
   // Form fields for Add / Edit
+  const [formUnitCode, setFormUnitCode] = useState('');
   const [formModel, setFormModel] = useState('');
   const [formModelId, setFormModelId] = useState('');
   const [formBrand, setFormBrand] = useState('Apple');
   const [formCategory, setFormCategory] = useState<ProductCategory>('Smartphones');
   const [formCondition, setFormCondition] = useState<ProductCondition>('Superb');
+  const [formDents, setFormDents] = useState('Mint');
   const [formConditionNote, setFormConditionNote] = useState('Like new, minimal marks');
   const [formStorage, setFormStorage] = useState('128GB');
   const [formColor, setFormColor] = useState('Natural Titanium');
@@ -63,10 +65,89 @@ export default function AdminRefurbished() {
   const [formOriginalPrice, setFormOriginalPrice] = useState('134900');
   const [formBattery, setFormBattery] = useState('98');
   const [formWarranty, setFormWarranty] = useState('12 months');
-  const [formStock, setFormStock] = useState('3');
+  const [formDeliveryDays, setFormDeliveryDays] = useState('2');
+  const [formRating, setFormRating] = useState('4.9');
+  const [formStock, setFormStock] = useState('1');
   const [formImage, setFormImage] = useState('/assets/images/refurbished/iphone-15-pro.png');
+  const [formGallery, setFormGallery] = useState<string[]>(['/assets/images/refurbished/iphone-15-pro.png']);
   const [formSpecs, setFormSpecs] = useState('');
   const [formStatus, setFormStatus] = useState<'available' | 'reserved' | 'sold'>('available');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const compressToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          } else {
+            resolve(String(reader.result));
+          }
+        };
+        img.onerror = () => resolve(String(reader.result));
+        img.src = String(reader.result);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
+  const uploadPhotoFile = async (file: File): Promise<string> => {
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('fileName', `ref-${Date.now()}-${file.name}`);
+      fd.append('folder', '/casmik/refurbished');
+      const res = await fetch('/api/imagekit/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data?.success && data?.data?.url) return data.data.url;
+    } catch {
+      // Fallback to compressed local Data URL
+    }
+    return compressToDataUrl(file);
+  };
+
+  const handleMainPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadPhotoFile(file);
+      setFormImage(url);
+      setFormGallery((prev) => [url, ...prev.filter((p) => p !== url)]);
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAnglePhotosUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploadingPhoto(true);
+    try {
+      const urls = await Promise.all(files.map(uploadPhotoFile));
+      setFormGallery((prev) => {
+        const merged = [...prev];
+        urls.forEach((u) => {
+          if (!merged.includes(u)) merged.push(u);
+        });
+        return merged;
+      });
+      if (!formImage && urls[0]) setFormImage(urls[0]);
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
 
   const fetchDevices = async () => {
     try {
@@ -87,22 +168,29 @@ export default function AdminRefurbished() {
     fetchDevices();
   }, []);
 
+  const generateUnitCode = () => `REF-${Math.floor(1000 + Math.random() * 9000)}`;
+
   const openAddModal = () => {
     setEditProduct(null);
+    setFormUnitCode(generateUnitCode());
     setFormModel('');
     setFormModelId('');
     setFormBrand('Apple');
     setFormCategory('Smartphones');
     setFormCondition('Superb');
-    setFormConditionNote('Like new, minimal marks');
+    setFormDents('Mint');
+    setFormConditionNote('Like new, zero dents');
     setFormStorage('128GB');
     setFormColor('Natural Titanium');
     setFormSellingPrice('58999');
     setFormOriginalPrice('134900');
     setFormBattery('98');
     setFormWarranty('12 months');
-    setFormStock('3');
+    setFormDeliveryDays('2');
+    setFormRating('4.9');
+    setFormStock('1');
     setFormImage('/assets/images/refurbished/iphone-15-pro.png');
+    setFormGallery(['/assets/images/refurbished/iphone-15-pro.png']);
     setFormSpecs('Certified authentic, 45-point testing passed');
     setFormStatus('available');
     setShowAddModal(true);
@@ -110,45 +198,25 @@ export default function AdminRefurbished() {
 
   const openAddVariantModal = (source: RefurbishedProduct) => {
     setEditProduct(null);
+    setFormUnitCode(generateUnitCode());
     setFormModel(source.model);
     setFormModelId(getModelKey(source));
     setFormBrand(source.brand);
     setFormCategory(source.category);
-
-    let nextCond: ProductCondition = 'Good';
-    let nextNote = 'Flawless display, minor back scuffs';
-    let priceMult = 0.88;
-    let nextBattery = '92';
-    let nextWarranty = '12 months';
-
-    if (source.condition === 'Superb') {
-      nextCond = 'Good';
-      nextNote = 'Flawless display, light body marks';
-      priceMult = 0.88;
-      nextBattery = '92';
-    } else if (source.condition === 'Good') {
-      nextCond = 'Fair';
-      nextNote = 'Visible exterior scuffs, 100% functional';
-      priceMult = 0.80;
-      nextBattery = '85';
-      nextWarranty = '6 months';
-    } else {
-      nextCond = 'Superb';
-      nextNote = 'Like new, minimal marks';
-      priceMult = 1.15;
-      nextBattery = '98';
-    }
-
-    setFormCondition(nextCond);
-    setFormConditionNote(nextNote);
+    setFormCondition(source.condition);
+    setFormDents(source.dents || 'Mint');
+    setFormConditionNote(source.conditionNote || 'Like new, zero dents');
     setFormStorage(source.storage);
     setFormColor(source.color);
-    setFormSellingPrice(Math.round(source.sellingPrice * priceMult).toString());
+    setFormSellingPrice(source.sellingPrice.toString());
     setFormOriginalPrice(source.originalPrice.toString());
-    setFormBattery(nextBattery);
-    setFormWarranty(nextWarranty);
-    setFormStock('2');
+    setFormBattery(source.batteryHealth.toString());
+    setFormWarranty(source.warranty || '12 months');
+    setFormDeliveryDays((source.deliveryDays || 2).toString());
+    setFormRating((source.rating || 4.9).toString());
+    setFormStock('1');
     setFormImage(source.image);
+    setFormGallery(source.gallery && source.gallery.length > 0 ? source.gallery : [source.image]);
     setFormSpecs(source.specs || '');
     setFormStatus('available');
     setShowAddModal(true);
@@ -156,11 +224,13 @@ export default function AdminRefurbished() {
 
   const openEditModal = (p: RefurbishedProduct) => {
     setEditProduct(p);
+    setFormUnitCode(p.unitCode || `REF-${p.id.slice(-4).toUpperCase()}`);
     setFormModel(p.model);
     setFormModelId(p.modelId || getModelKey(p));
     setFormBrand(p.brand);
     setFormCategory(p.category);
     setFormCondition(p.condition);
+    setFormDents(p.dents || (p.condition === 'Superb' ? 'Mint' : p.condition === 'Good' ? 'Micro-Marks' : 'Minor Dent'));
     setFormConditionNote(p.conditionNote || 'Like new, minimal marks');
     setFormStorage(p.storage);
     setFormColor(p.color);
@@ -168,8 +238,11 @@ export default function AdminRefurbished() {
     setFormOriginalPrice(p.originalPrice.toString());
     setFormBattery(p.batteryHealth.toString());
     setFormWarranty(p.warranty);
+    setFormDeliveryDays((p.deliveryDays || 2).toString());
+    setFormRating((p.rating || 4.9).toString());
     setFormStock(p.stock.toString());
     setFormImage(p.image);
+    setFormGallery(p.gallery && p.gallery.length > 0 ? p.gallery : [p.image]);
     setFormSpecs(p.specs || '');
     setFormStatus(p.status);
     setShowAddModal(true);
@@ -181,16 +254,23 @@ export default function AdminRefurbished() {
     const origP = parseInt(formOriginalPrice, 10) || sellP;
     const discount = origP > sellP ? Math.round(((origP - sellP) / origP) * 100) : 0;
     const stockQty = parseInt(formStock, 10) || 1;
+    const deliveryNum = parseInt(formDeliveryDays, 10) || 2;
+    const ratingNum = parseFloat(formRating) || 4.9;
+    const finalGallery = formGallery.length > 0
+      ? [formImage, ...formGallery.filter((g) => g !== formImage)]
+      : [formImage];
 
     let updatedList: RefurbishedProduct[];
 
     if (editProduct) {
       const updatedItem: RefurbishedProduct = {
         ...editProduct,
+        unitCode: formUnitCode.trim() || editProduct.unitCode || generateUnitCode(),
         model: formModel,
         brand: formBrand,
         category: formCategory,
         condition: formCondition,
+        dents: formDents,
         conditionNote: formConditionNote,
         storage: formStorage,
         color: formColor,
@@ -199,16 +279,17 @@ export default function AdminRefurbished() {
         discount,
         batteryHealth: isNaN(Number(formBattery)) ? formBattery : Number(formBattery),
         warranty: formWarranty,
+        deliveryDays: deliveryNum,
+        rating: ratingNum,
         stock: stockQty,
         image: formImage,
-        gallery: [formImage, ...(editProduct.gallery.filter((g) => g !== formImage).slice(0, 2))],
+        gallery: finalGallery,
         specs: formSpecs,
         status: formStatus,
       };
 
       updatedList = devices.map((item) => (item.id === editProduct.id ? updatedItem : item));
 
-      // Live MongoDB Update
       fetch('/api/refurbished', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -222,11 +303,13 @@ export default function AdminRefurbished() {
 
       const newProduct: RefurbishedProduct = {
         id: 'ref-' + Date.now(),
+        unitCode: formUnitCode.trim() || generateUnitCode(),
         modelId: computedModelId,
         brand: formBrand,
         model: formModel,
         category: formCategory,
         condition: formCondition,
+        dents: formDents,
         conditionNote: formConditionNote,
         storage: formStorage,
         color: formColor,
@@ -235,11 +318,11 @@ export default function AdminRefurbished() {
         discount,
         batteryHealth: isNaN(Number(formBattery)) ? formBattery : Number(formBattery),
         warranty: formWarranty,
-        rating: 4.9,
+        rating: ratingNum,
         reviews: 50,
-        deliveryDays: 2,
+        deliveryDays: deliveryNum,
         image: formImage,
-        gallery: [formImage],
+        gallery: finalGallery,
         stock: stockQty,
         status: formStatus,
         specs: formSpecs,
@@ -481,6 +564,11 @@ export default function AdminRefurbished() {
               <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div>
+                    {device.unitCode && (
+                      <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-slate-100 text-slate-700 mb-1">
+                        #{device.unitCode}
+                      </span>
+                    )}
                     <h3 className="font-extrabold text-gray-900 text-sm">{device.model}</h3>
                     <p className="text-xs text-gray-500">
                       {device.brand} · {device.storage} · {device.color}
@@ -521,11 +609,11 @@ export default function AdminRefurbished() {
                 <button
                   type="button"
                   onClick={() => openAddVariantModal(device)}
-                  className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold transition-colors flex items-center gap-1 cursor-pointer"
-                  title="Add another condition variant for this model"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold transition-colors flex items-center gap-1 cursor-pointer"
+                  title="Add another unit with same model & variant"
                 >
                   <Plus size={12} />
-                  <span>Variant</span>
+                  <span>Add Unit</span>
                 </button>
                 <button
                   type="button"
@@ -570,65 +658,107 @@ export default function AdminRefurbished() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-gray-700">Model Family & Name</label>
-                  {uniqueModels.length > 0 && (
-                    <span className="text-[10px] text-emerald-600 font-bold">Quick pick existing to link variants</span>
-                  )}
+              {/* Row 1: Unique Product Number + Product Title */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">Unique Product No. *</label>
+                  <input
+                    required
+                    value={formUnitCode}
+                    onChange={(e) => setFormUnitCode(e.target.value)}
+                    placeholder="REF-1001"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
                 </div>
-
-                {uniqueModels.length > 0 && !editProduct && (
-                  <div className="mb-2">
-                    <select
-                      value={formModelId}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setFormModelId(val);
-                        const match = uniqueModels.find((m) => m.modelKey === val);
-                        if (match) {
-                          setFormModel(match.model);
-                          setFormBrand(match.brand);
-                          setFormCategory(match.category);
-                          setFormImage(match.image);
-                          if (match.specs) setFormSpecs(match.specs);
-                        }
-                      }}
-                      className="w-full border border-emerald-200 bg-emerald-50/40 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 mb-1.5"
-                    >
-                      <option value="">-- Or Select Existing Model to Add Variant --</option>
-                      {uniqueModels.map((m) => (
-                        <option key={m.modelKey} value={m.modelKey}>
-                          {m.brand} {m.model} ({m.modelKey})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                <input
-                  required
-                  value={formModel}
-                  onChange={(e) => {
-                    setFormModel(e.target.value);
-                    if (!formModelId) {
-                      setFormModelId(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
-                    }
-                  }}
-                  placeholder="e.g. iPhone 15 Pro, Sony Alpha A7 IV, MacBook Air M2"
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                />
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">Product Title *</label>
+                  <input
+                    required
+                    value={formModel}
+                    onChange={(e) => {
+                      setFormModel(e.target.value);
+                      if (!formModelId) {
+                        setFormModelId(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+                      }
+                    }}
+                    placeholder="e.g. iPhone 15 Pro, Canon EOS R"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* Row 2: Upload Main Photo + Different Angle Photos */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-slate-800">
+                    Photos (1 Main + Angle Photos)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <label className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition-colors">
+                      {uploadingPhoto ? 'Uploading...' : 'Upload Main Photo'}
+                      <input type="file" accept="image/*" onChange={handleMainPhotoUpload} className="hidden" />
+                    </label>
+                    <label className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition-colors">
+                      + Upload Angle Photos
+                      <input type="file" accept="image/*" multiple onChange={handleAnglePhotosUpload} className="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Photo Previews */}
+                <div className="flex flex-wrap gap-2">
+                  {formGallery.map((imgUrl, idx) => {
+                    const isMain = imgUrl === formImage;
+                    return (
+                      <div
+                        key={`${idx}-${imgUrl.slice(0, 24)}`}
+                        className={`relative w-16 h-16 rounded-xl border-2 overflow-hidden bg-white flex items-center justify-center group ${
+                          isMain ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-slate-200'
+                        }`}
+                      >
+                        <img src={imgUrl} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain p-1" />
+                        {isMain ? (
+                          <span className="absolute bottom-0 inset-x-0 bg-emerald-600 text-white text-[9px] font-black text-center py-0.5">
+                            MAIN
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setFormImage(imgUrl)}
+                            className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[9px] font-bold text-center py-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            Set Main
+                          </button>
+                        )}
+                        {formGallery.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = formGallery.filter((_, i) => i !== idx);
+                              setFormGallery(next);
+                              if (isMain && next[0]) setFormImage(next[0]);
+                            }}
+                            className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Row 3: Brand, Category, Variant, Color */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label className="text-xs font-bold text-gray-700 mb-1 block">Brand</label>
                   <input
                     required
                     value={formBrand}
                     onChange={(e) => setFormBrand(e.target.value)}
-                    placeholder="Apple, Samsung, Sony..."
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    placeholder="Apple, Sony..."
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div>
@@ -636,55 +766,22 @@ export default function AdminRefurbished() {
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value as ProductCategory)}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-white"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="Smartphones">Smartphones</option>
-                    <option value="Cameras">Cameras & Optics</option>
+                    <option value="Cameras">Cameras</option>
                     <option value="Laptops">Laptops</option>
                     <option value="Tablets">Tablets</option>
                     <option value="Smartwatches">Smartwatches</option>
                   </select>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Condition Grade</label>
-                  <select
-                    value={formCondition}
-                    onChange={(e) => {
-                      const cond = e.target.value as ProductCondition;
-                      setFormCondition(cond);
-                      if (cond === 'Superb') setFormConditionNote('Like new, minimal marks');
-                      if (cond === 'Good') setFormConditionNote('Flawless display, minor back scuffs');
-                      if (cond === 'Fair') setFormConditionNote('Visible signs of use, 100% functional');
-                    }}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-white"
-                  >
-                    <option value="Superb">Superb (Pristine / Like New)</option>
-                    <option value="Good">Good (Lightly Used)</option>
-                    <option value="Fair">Fair (Budget / Visible signs)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Condition Note</label>
-                  <input
-                    value={formConditionNote}
-                    onChange={(e) => setFormConditionNote(e.target.value)}
-                    placeholder="Like new, minimal marks"
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Storage / Variant</label>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">Variant</label>
                   <input
                     value={formStorage}
                     onChange={(e) => setFormStorage(e.target.value)}
-                    placeholder="128GB, Body Only, 256GB SSD"
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    placeholder="128GB / Body"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div>
@@ -692,15 +789,16 @@ export default function AdminRefurbished() {
                   <input
                     value={formColor}
                     onChange={(e) => setFormColor(e.target.value)}
-                    placeholder="Natural Titanium, Black"
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    placeholder="Black"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* Row 4: Price, MRP, Stock */}
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Selling Price (₹)</label>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">Selling Price (₹) *</label>
                   <input
                     required
                     type="number"
@@ -710,7 +808,7 @@ export default function AdminRefurbished() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Original MRP Price (₹)</label>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">MRP (₹)</label>
                   <input
                     required
                     type="number"
@@ -719,31 +817,11 @@ export default function AdminRefurbished() {
                     className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Battery / Shutter</label>
-                  <input
-                    value={formBattery}
-                    onChange={(e) => setFormBattery(e.target.value)}
-                    placeholder="98 or Shutter: 3,420"
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">Warranty</label>
-                  <input
-                    value={formWarranty}
-                    onChange={(e) => setFormWarranty(e.target.value)}
-                    placeholder="12 months"
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
                 <div>
                   <label className="text-xs font-bold text-gray-700 mb-1 block">Stock</label>
                   <input
                     type="number"
+                    min="1"
                     value={formStock}
                     onChange={(e) => setFormStock(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
@@ -751,58 +829,114 @@ export default function AdminRefurbished() {
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-1 block">Product Image URL</label>
-                <input
-                  required
-                  value={formImage}
-                  onChange={(e) => setFormImage(e.target.value)}
-                  placeholder="/assets/images/refurbished/... or https://..."
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                />
-              </div>
+              {/* Row 5: Quick 1-Word Dropdowns (Battery, Dents, Warranty, Delivery, Rating) */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div>
+                  <label className="text-[11px] font-bold text-gray-700 mb-1 block">Battery Health</label>
+                  <select
+                    value={formBattery}
+                    onChange={(e) => setFormBattery(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="100">100%</option>
+                    <option value="98">98%</option>
+                    <option value="95">95%</option>
+                    <option value="92">92%</option>
+                    <option value="90">90%</option>
+                    <option value="85">85%</option>
+                    <option value="80">80%</option>
+                    <option value="Shutter < 5k">Shutter &lt; 5k</option>
+                    <option value="Shutter < 15k">Shutter &lt; 15k</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="text-xs font-bold text-gray-700 mb-1 block">Quick Image Presets</label>
-                <div className="flex flex-wrap gap-1.5 text-[11px]">
-                  {[
-                    { label: 'iPhone 15 Natural', url: '/assets/images/refurbished/iphone-15-pro.png' },
-                    { label: 'iPhone 15 Blue', url: '/assets/images/refurbished/iphone-15-pro-blue.jpg' },
-                    { label: 'iPhone 15 Black', url: '/assets/images/refurbished/iphone-15-pro-black.jpg' },
-                    { label: 'iPhone 15 White', url: '/assets/images/refurbished/iphone-15-pro-white.jpg' },
-                    { label: 'iPhone 14 Purple', url: '/assets/images/refurbished/iphone-14-pro-max.png' },
-                    { label: 'iPhone 14 Gold', url: '/assets/images/refurbished/iphone-14-pro-gold.jpg' },
-                    { label: 'Galaxy S24 Black', url: '/assets/images/refurbished/galaxy-s24-ultra.png' },
-                    { label: 'Galaxy S24 Violet', url: '/assets/images/refurbished/galaxy-s24-violet.jpg' },
-                    { label: 'MacBook Air', url: '/assets/images/refurbished/macbook-air-m2.png' },
-                    { label: 'MacBook Pro', url: '/assets/images/refurbished/macbook-pro-14.png' },
-                    { label: 'Sony A7 Camera', url: '/assets/images/refurbished/sony-a7.jpg' },
-                    { label: 'iPad Pro', url: '/assets/images/refurbished/ipad-pro-m2.jpg' },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => setFormImage(preset.url)}
-                      className="px-2 py-1 rounded-lg bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 border border-gray-200 transition-colors"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
+                <div>
+                  <label className="text-[11px] font-bold text-gray-700 mb-1 block">Dents</label>
+                  <select
+                    value={formDents}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormDents(val);
+                      if (val === 'Mint') {
+                        setFormCondition('Superb');
+                        setFormConditionNote('Mint condition, zero dents');
+                      } else if (val === 'Micro-Marks') {
+                        setFormCondition('Good');
+                        setFormConditionNote('Light micro-marks, zero dents');
+                      } else if (val === 'Minor Dent') {
+                        setFormCondition('Fair');
+                        setFormConditionNote('Minor dent, 100% functional');
+                      } else {
+                        setFormCondition('Fair');
+                        setFormConditionNote('Visible marks, 100% functional');
+                      }
+                    }}
+                    className="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="Mint">Mint</option>
+                    <option value="Micro-Marks">Micro-Marks</option>
+                    <option value="Minor Dent">Minor Dent</option>
+                    <option value="Visible Marks">Visible</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-gray-700 mb-1 block">Warranty</label>
+                  <select
+                    value={formWarranty}
+                    onChange={(e) => setFormWarranty(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="12 months">12 Months</option>
+                    <option value="6 months">6 Months</option>
+                    <option value="3 months">3 Months</option>
+                    <option value="1 month">1 Month</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-gray-700 mb-1 block">Delivery</label>
+                  <select
+                    value={formDeliveryDays}
+                    onChange={(e) => setFormDeliveryDays(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="1">1 Day</option>
+                    <option value="2">2 Days</option>
+                    <option value="3">3 Days</option>
+                    <option value="5">5 Days</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-gray-700 mb-1 block">Rating</label>
+                  <select
+                    value={formRating}
+                    onChange={(e) => setFormRating(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  >
+                    <option value="5.0">5.0 ★</option>
+                    <option value="4.9">4.9 ★</option>
+                    <option value="4.8">4.8 ★</option>
+                    <option value="4.7">4.7 ★</option>
+                    <option value="4.5">4.5 ★</option>
+                  </select>
                 </div>
               </div>
 
+              {/* Row 6: Short Description */}
               <div>
-                <label className="text-xs font-bold text-gray-700 mb-1 block">Specs / Features Brief</label>
+                <label className="text-xs font-bold text-gray-700 mb-1 block">Description</label>
                 <textarea
                   rows={2}
                   value={formSpecs}
                   onChange={(e) => setFormSpecs(e.target.value)}
-                  placeholder="Key specs, processor, display, camera details..."
+                  placeholder="Short specs & condition summary..."
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
-              <div className="flex gap-3 pt-3">
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => {
