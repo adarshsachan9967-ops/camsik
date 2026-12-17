@@ -353,7 +353,7 @@ export default function BuyRefurbishedPage() {
           VIEW 2: ORDER CHECKOUT (SCREENSHOT 4)
       ────────────────────────────────────────────────────────────── */}
       {currentView === 'checkout' && selectedProduct && (
-        <div className="flex-1 max-w-4xl mx-auto px-4 py-8 sm:py-12 w-full">
+        <div className="flex-1 max-w-screen-xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
           <button
             type="button"
             onClick={() => setCurrentView('details')}
@@ -521,7 +521,7 @@ export default function BuyRefurbishedPage() {
           VIEW 3: PRODUCT DETAILS (SCREENSHOT 3)
       ────────────────────────────────────────────────────────────── */}
       {currentView === 'details' && selectedProduct && (
-        <div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 w-full">
+        <div className="flex-1 max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-8 w-full">
           {/* Back Button */}
           <button
             type="button"
@@ -537,7 +537,7 @@ export default function BuyRefurbishedPage() {
               {/* Left Column: Sticky Interactive Angle Photo Gallery */}
               <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center">
                 {/* Main Active Image Showcase */}
-                <div className="relative w-full aspect-square max-w-[400px] rounded-2xl bg-slate-50 border border-slate-200/80 p-5 flex items-center justify-center mb-3 overflow-hidden group">
+                <div className="relative w-full aspect-square max-w-full sm:max-w-[460px] rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-6 flex items-center justify-center mb-3 overflow-hidden group">
                   <img
                     key={`${selectedProduct.id}-${activeImageIndex}`}
                     src={selectedProduct.gallery && selectedProduct.gallery[activeImageIndex] ? selectedProduct.gallery[activeImageIndex] : selectedProduct.image}
@@ -574,7 +574,7 @@ export default function BuyRefurbishedPage() {
                 </div>
 
                 {/* Clickable Angle Thumbnails Underneath */}
-                <div className="flex items-center gap-2.5 w-full max-w-[400px] justify-center overflow-x-auto py-1">
+                <div className="flex items-center gap-2.5 w-full max-w-full sm:max-w-[460px] justify-center overflow-x-auto py-1">
                   {(selectedProduct.gallery && selectedProduct.gallery.length > 0 ? selectedProduct.gallery : [selectedProduct.image]).map((img, idx) => {
                     const isSelected = activeImageIndex === idx;
                     return (

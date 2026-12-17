@@ -8,6 +8,7 @@ import type { OrderStatus, Order } from '@/lib/casmikData';
 import { Package, CheckCircle, Clock, Truck, Search, Wrench, CreditCard, MapPin, Phone, X, Wifi, WifiOff, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
 import CustomerHeader from '@/components/CustomerHeader';
 import CustomerFooter from '@/components/CustomerFooter';
+import { getCurrentUser } from '@/lib/auth';
 
 interface LiveOrder {
   id: string;
@@ -53,6 +54,25 @@ const REPAIR_STEPS = [
   { key: 'picked_up', label: 'Device Picked Up', icon: Truck, desc: 'Device collected for repair' },
   { key: 'inspection', label: 'Under Repair', icon: Wrench, desc: 'Your device is being repaired' },
   { key: 'completed', label: 'Completed', icon: CheckCircle, desc: 'Repair done, device returned' },
+];
+
+const BUY_STEPS = [
+  { key: 'created', label: 'Order Placed', icon: Package, desc: 'Refurbished order received' },
+  { key: 'assigned', label: 'Verified & Assigned', icon: CheckCircle, desc: 'Unit reserved for dispatch' },
+  { key: 'accepted', label: 'Quality Check', icon: ShieldCheck, desc: '45-point final QA passed' },
+  { key: 'pickup_scheduled', label: 'Packed & Ready', icon: Clock, desc: 'Packed for doorstep delivery' },
+  { key: 'picked_up', label: 'Dispatched', icon: Truck, desc: 'Handed over to delivery partner' },
+  { key: 'in_transit', label: 'Out for Delivery', icon: Truck, desc: 'Rider is on the way to you' },
+  { key: 'completed', label: 'Delivered', icon: CheckCircle, desc: 'Order delivered successfully' },
+];
+
+const EXCHANGE_STEPS = [
+  { key: 'created', label: 'Exchange Placed', icon: Package, desc: 'Your exchange order is placed' },
+  { key: 'assigned', label: 'Partner Assigned', icon: CheckCircle, desc: 'Swap specialist assigned' },
+  { key: 'accepted', label: 'Confirmed', icon: CheckCircle, desc: 'New device reserved for swap' },
+  { key: 'pickup_scheduled', label: 'Swap Scheduled', icon: Clock, desc: 'Technician arriving for doorstep swap' },
+  { key: 'picked_up', label: 'Old Device Checked', icon: Search, desc: 'Doorstep inspection & verification' },
+  { key: 'completed', label: 'Swap Completed', icon: CheckCircle, desc: 'New device handed over & settled' },
 ];
 
 function orderObjToLiveOrder(o: any): LiveOrder {
@@ -107,7 +127,7 @@ function OrderTrackerContent() {
     // 1. Check local storage orders first (instant reactive response)
     if (typeof window !== 'undefined') {
       try {
-        const localKeys = ['casmik_orders_v1', 'casmik_partner_orders_v1', 'camsik_customer_orders'];
+        const localKeys = ['casmik_orders_v1', 'casmik_customer_orders_v1', 'casmik_partner_orders_v1', 'camsik_customer_orders'];
         localKeys.forEach((key) => {
           const raw = localStorage.getItem(key);
           if (raw) {
@@ -203,14 +223,20 @@ function OrderTrackerContent() {
     });
 
     setOrders(results);
+    if (results.length === 1) {
+      setSelectedOrder(results[0]);
+    } else {
+      setSelectedOrder(prev => prev ? results.find(r => r.order_number === prev.order_number) || prev : null);
+    }
     if (!isSilent) setLoading(false);
   }, [supabase]);
 
-  // Read URL query params on mount (e.g. ?orderId=CSM-2024-156 or ?phone=9876543210)
+  // Read URL query params or logged-in user's phone on mount
   useEffect(() => {
     const orderParam = searchParams.get('orderId') || searchParams.get('orderNumber') || searchParams.get('q');
     const phoneParam = searchParams.get('phone');
-    const initialQuery = (orderParam || phoneParam || '').trim();
+    const currentUser = getCurrentUser();
+    const initialQuery = (orderParam || phoneParam || currentUser?.phone || '').trim();
 
     if (initialQuery) {
       setSearchInput(initialQuery);
@@ -272,8 +298,17 @@ function OrderTrackerContent() {
     }
   };
 
-  const getSteps = (orderType: string) => orderType === 'repair' ? REPAIR_STEPS : STATUS_STEPS;
-  const getStepIndex = (steps: typeof STATUS_STEPS, status: string) => steps.findIndex(s => s.key === status);
+  const getSteps = (orderType: string) => {
+    if (orderType === 'repair') return REPAIR_STEPS;
+    if (orderType === 'buy') return BUY_STEPS;
+    if (orderType === 'exchange') return EXCHANGE_STEPS;
+    return STATUS_STEPS;
+  };
+  const getStepIndex = (steps: typeof STATUS_STEPS, status: string) => {
+    const normalized = status === 'pending_pickup' ? 'created' : status;
+    const idx = steps.findIndex(s => s.key === normalized);
+    return idx >= 0 ? idx : 0;
+  };
 
   return (
     <div className="max-w-2xl mx-auto">
