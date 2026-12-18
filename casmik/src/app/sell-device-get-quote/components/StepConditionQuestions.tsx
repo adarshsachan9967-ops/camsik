@@ -58,30 +58,13 @@ const defaultQuestions = [
     ],
   },
   {
-    id: 'q-water',
-    question: 'Has the device had water damage?',
-    subtext: 'Check if the device has ever been submerged or heavily wet.',
+    id: 'q-accessories',
+    question: 'Do you have the original box & charger?',
+    subtext: 'Original OEM charger and retail box.',
     options: [
-      { id: 'q-water-no', label: 'No Water Damage', desc: 'Device has never been water damaged', adjustment: 0, icon: '✅', illustration: '✅', bulletPoints: ['No water exposure', 'No corrosion', 'All ports clean'] },
-      { id: 'q-water-yes', label: 'Yes, Water Damage', desc: 'Device was exposed to water', adjustment: -15000, icon: '💧', illustration: '💧', bulletPoints: ['Water damage present', 'Possible corrosion', 'May have internal damage'] },
-    ],
-  },
-  {
-    id: 'q-charger',
-    question: 'Do you have the original charger?',
-    subtext: 'Original Apple/Samsung/OEM charger that came with the device.',
-    options: [
-      { id: 'q-charger-yes', label: 'Yes, Original Charger', desc: 'Original charger included', adjustment: 500, icon: '🔌', illustration: '🔌', bulletPoints: ['Original charger included', 'Genuine OEM accessory'] },
-      { id: 'q-charger-no', label: 'No Charger', desc: 'Charger not available', adjustment: 0, icon: '❌', illustration: '❌', bulletPoints: ['No charger available', 'Common situation'] },
-    ],
-  },
-  {
-    id: 'q-box',
-    question: 'Do you have the original box?',
-    subtext: 'Original retail box the device came in.',
-    options: [
-      { id: 'q-box-yes', label: 'Yes, Original Box', desc: 'Box and accessories included', adjustment: 300, icon: '📦', illustration: '📦', bulletPoints: ['Original box available', 'Complete packaging'] },
-      { id: 'q-box-no', label: 'No Box', desc: 'Box not available', adjustment: 0, icon: '❌', illustration: '❌', bulletPoints: ['No original box', 'Very common'] },
+      { id: 'q-acc-both', label: 'Original Box & Charger', desc: 'Complete retail accessories', adjustment: 800, icon: '📦', illustration: '📦', bulletPoints: ['Original box & charger'] },
+      { id: 'q-acc-charger', label: 'Charger Only', desc: 'Original charger included', adjustment: 400, icon: '🔌', illustration: '🔌', bulletPoints: ['Original charger only'] },
+      { id: 'q-acc-none', label: 'Device Only', desc: 'No box or charger', adjustment: 0, icon: '📱', illustration: '📱', bulletPoints: ['No accessories'] },
     ],
   },
 ];
@@ -194,15 +177,13 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
                 <span>Estimated Value</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-2xl sm:text-3xl font-black font-tabular transition-all duration-300 ${
-                  priceAnimation === 'up' ? 'text-amber-200 scale-105' : priceAnimation === 'down' ? 'text-red-200 scale-105' : 'text-white'
-                }`}>
+                <span className={`text-2xl sm:text-3xl font-black font-tabular transition-all duration-300 ${priceAnimation === 'up' ? 'text-amber-200 scale-105' : priceAnimation === 'down' ? 'text-red-200 scale-105' : 'text-white'
+                  }`}>
                   ₹{sellState.currentPrice.toLocaleString('en-IN')}
                 </span>
                 {lastDelta !== 0 && priceAnimation && (
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold fade-in ${
-                    lastDelta > 0 ? 'bg-white/20 text-amber-200' : 'bg-red-500/30 text-red-100'
-                  }`}>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold fade-in ${lastDelta > 0 ? 'bg-white/20 text-amber-200' : 'bg-red-500/30 text-red-100'
+                    }`}>
                     {lastDelta > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                     {lastDelta > 0 ? '+' : ''}₹{Math.abs(lastDelta).toLocaleString('en-IN')}
                   </span>
@@ -252,13 +233,12 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
                   key={`qtab-${q.id}`}
                   type="button"
                   onClick={() => setActiveQ(i)}
-                  className={`flex-shrink-0 w-6 h-6 rounded-md text-[11px] font-bold transition-all ${
-                    i === activeQ
+                  className={`flex-shrink-0 w-6 h-6 rounded-md text-[11px] font-bold transition-all ${i === activeQ
                       ? 'bg-primary text-white shadow-sm'
                       : answered
                         ? 'bg-primary-100 text-primary'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                  }`}
+                    }`}
                 >
                   {answered && i !== activeQ ? '✓' : i + 1}
                 </button>
@@ -294,15 +274,13 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
                       key={`opt-${opt.id}`}
                       type="button"
                       onClick={() => handleAnswer(currentQuestion.id, opt.id, opt.adjustment)}
-                      className={`relative flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all duration-150 btn-press group cursor-pointer ${
-                        selected
+                      className={`relative flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all duration-150 btn-press group cursor-pointer ${selected
                           ? 'border-primary bg-primary-50/80 shadow-green ring-2 ring-primary/20'
                           : 'border-border bg-white hover:border-primary/50 hover:bg-primary-50/20'
-                      }`}
+                        }`}
                     >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 transition-all ${
-                        selected ? 'bg-primary/15' : 'bg-gray-50 group-hover:bg-primary/5'
-                      }`}>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 transition-all ${selected ? 'bg-primary/15' : 'bg-gray-50 group-hover:bg-primary/5'
+                        }`}>
                         {opt.illustration}
                       </div>
 
@@ -312,9 +290,8 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
                             {opt.label}
                           </p>
                           {opt.adjustment !== 0 && (
-                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${
-                              opt.adjustment > 0 ? 'bg-primary-100 text-primary' : 'bg-amber-50 text-amber-700'
-                            }`}>
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${opt.adjustment > 0 ? 'bg-primary-100 text-primary' : 'bg-amber-50 text-amber-700'
+                              }`}>
                               {opt.adjustment > 0 ? '+ * * *' : '- * * *'}
                             </span>
                           )}
@@ -374,4 +351,4 @@ export default function StepConditionQuestions({ sellState, onUpdate, onNext, on
       </div>
     </div>
   );
-}
+}

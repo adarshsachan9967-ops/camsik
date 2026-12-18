@@ -1081,12 +1081,15 @@ export async function GET(request: Request) {
       filtered = all.filter((q) => q.categoryId === targetCat);
     }
 
+    // Keep only the 6 most important questions per category for a fast, concise flow
+    const conciseQuestions = filtered.slice(0, 6);
+
     return NextResponse.json({
       success: true,
       categoryId,
       normalizedCategoryId: targetCat,
-      questions: filtered,
-      total: filtered.length,
+      questions: conciseQuestions,
+      total: conciseQuestions.length,
       timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
