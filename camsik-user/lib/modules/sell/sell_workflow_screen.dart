@@ -132,7 +132,7 @@ class _SellWorkflowWidgetState extends State<SellWorkflowWidget> {
     ApiService.fetchQuestions(categoryId: catId).then((questions) {
       if (mounted && questions.isNotEmpty) {
         setState(() {
-          _questions = questions;
+          _questions = questions.take(6).toList();
           _selectedAnswers.clear(); // Starts empty so user explicitly answers all questions
         });
         _recalculatePrice();

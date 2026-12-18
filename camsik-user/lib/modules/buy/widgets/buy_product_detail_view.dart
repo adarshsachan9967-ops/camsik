@@ -123,6 +123,8 @@ class _BuyProductDetailViewState extends State<BuyProductDetailView> {
     final reviews = p['reviews']?.toString() ?? '248';
     final deliveryDays = p['deliveryDays']?.toString() ?? '2';
     final specs = p['specs']?.toString() ?? '$modelName, $storage, $color';
+    final unitCode = p['unitCode']?.toString();
+    final dents = p['dents']?.toString();
 
     final conditionUnits = _getAvailableUnitsForCondition(_activeCondition);
 
@@ -186,7 +188,11 @@ class _BuyProductDetailViewState extends State<BuyProductDetailView> {
                             border: Border.all(color: const Color(0xFFA7F3D0), width: 0.8),
                           ),
                           child: Text(
-                            _activeCondition,
+                            [
+                              _activeCondition,
+                              if (dents != null && dents.isNotEmpty) dents,
+                              if (unitCode != null && unitCode.isNotEmpty) '#$unitCode',
+                            ].join(' · '),
                             style: const TextStyle(
                               color: Color(0xFF059669),
                               fontWeight: FontWeight.w900,
