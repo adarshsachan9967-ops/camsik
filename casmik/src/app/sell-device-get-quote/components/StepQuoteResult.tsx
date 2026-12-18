@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CheckCircle, Shield, Truck, Zap, Ban, TrendingUp, Clock, MapPin, Calendar, User, Phone, ArrowRight, BellRing, ShieldCheck, ExternalLink } from 'lucide-react';
 import type { SellState } from './SellDeviceWorkflow';
+import { deviceModels } from '@/lib/casmikData';
 import { triggerNotification } from '@/lib/notifications';
 import { createClient } from '@/lib/supabase/client';
 import FullVerificationReportModal from './FullVerificationReportModal';
@@ -427,8 +428,34 @@ export default function StepQuoteResult({ sellState, onSchedulePickup, onBack, o
             </div>
             <div className="bg-surface rounded-xl p-4">
               <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-xl bg-muted overflow-hidden flex-shrink-0">
-                  <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=64&h=64&fit=crop" alt={`${sellState.modelName} device photo`} className="w-full h-full object-cover" />
+                <div className="w-16 h-16 rounded-xl bg-muted overflow-hidden flex-shrink-0 p-1 flex items-center justify-center border border-border/60">
+                  {(() => {
+                    const matchedModel = deviceModels.find(m => m.id === sellState.model || m.slug === sellState.model);
+                    const catFallback =
+                      sellState.category === 'cat-smartphone'
+                        ? '/assets/images/categories/smartphone.png'
+                        : sellState.category === 'cat-laptop'
+                        ? '/assets/images/categories/laptop.png'
+                        : sellState.category === 'cat-tablet'
+                        ? '/assets/images/categories/tablet.png'
+                        : sellState.category === 'cat-lens'
+                        ? '/assets/images/categories/lens.png'
+                        : '/assets/images/categories/dslr.png';
+                    const imgSrc = matchedModel?.image || catFallback;
+                    return (
+                      <img
+                        src={imgSrc}
+                        alt={`${sellState.brandName} ${sellState.modelName}`}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          if (!e.currentTarget.dataset.fallbackApplied) {
+                            e.currentTarget.dataset.fallbackApplied = '1';
+                            e.currentTarget.src = catFallback;
+                          }
+                        }}
+                      />
+                    );
+                  })()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-foreground text-sm">{sellState.brandName} {sellState.modelName}</p>
