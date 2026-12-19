@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
         file: buffer,
         fileName: customFileName || file.name,
         folder,
+        mimeType: file.type,
         tags: ['casmik', 'upload'],
       });
 

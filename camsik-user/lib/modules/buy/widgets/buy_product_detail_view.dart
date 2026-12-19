@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../widgets/camsik_smart_image.dart';
 
@@ -125,6 +126,7 @@ class _BuyProductDetailViewState extends State<BuyProductDetailView> {
     final specs = p['specs']?.toString() ?? '$modelName, $storage, $color';
     final unitCode = p['unitCode']?.toString();
     final dents = p['dents']?.toString();
+    final videoUrl = p['videoUrl']?.toString();
 
     final conditionUnits = _getAvailableUnitsForCondition(_activeCondition);
 
@@ -250,6 +252,27 @@ class _BuyProductDetailViewState extends State<BuyProductDetailView> {
                         );
                       }),
                     ),
+                  if (videoUrl != null && videoUrl.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final uri = Uri.tryParse(videoUrl);
+                        if (uri != null && await canLaunchUrl(uri)) {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      icon: const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF4F46E5), size: 20),
+                      label: const Text(
+                        'Watch Product Video (15–20s)',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF4F46E5)),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFC7D2FE)),
+                        backgroundColor: const Color(0xFFEEF2FF),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

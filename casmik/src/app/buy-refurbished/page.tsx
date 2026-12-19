@@ -52,6 +52,7 @@ export default function BuyRefurbishedPage() {
   const [currentView, setCurrentView] = useState<'list' | 'details' | 'checkout' | 'confirmed'>('list');
   const [selectedProduct, setSelectedProduct] = useState<RefurbishedProduct | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   const [activeDetailCondition, setActiveDetailCondition] = useState<ProductCondition>('Superb');
 
   // Checkout form state
@@ -536,18 +537,32 @@ export default function BuyRefurbishedPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
               {/* Left Column: Sticky Interactive Angle Photo Gallery */}
               <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center">
-                {/* Main Active Image Showcase */}
+                {/* Main Active Image / Video Showcase */}
                 <div className="relative w-full aspect-square max-w-full sm:max-w-[460px] rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-6 flex items-center justify-center mb-3 overflow-hidden group">
-                  <img
-                    key={`${selectedProduct.id}-${activeImageIndex}`}
-                    src={selectedProduct.gallery && selectedProduct.gallery[activeImageIndex] ? selectedProduct.gallery[activeImageIndex] : selectedProduct.image}
-                    alt={`${selectedProduct.brand} ${selectedProduct.model} - ${selectedProduct.color}`}
-                    className="max-w-full max-h-full object-contain filter drop-shadow-md transition-all duration-300 group-hover:scale-105"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/assets/images/categories/dslr.png';
-                    }}
-                  />
+                  {showVideo && selectedProduct.videoUrl ? (
+                    <video
+                      key={`${selectedProduct.id}-video`}
+                      src={selectedProduct.videoUrl}
+                      controls
+                      autoPlay
+                      muted
+                      playsInline
+                      loop
+                      preload="metadata"
+                      className="w-full h-full object-contain rounded-xl bg-black"
+                    />
+                  ) : (
+                    <img
+                      key={`${selectedProduct.id}-${activeImageIndex}`}
+                      src={selectedProduct.gallery && selectedProduct.gallery[activeImageIndex] ? selectedProduct.gallery[activeImageIndex] : selectedProduct.image}
+                      alt={`${selectedProduct.brand} ${selectedProduct.model} - ${selectedProduct.color}`}
+                      className="max-w-full max-h-full object-contain filter drop-shadow-md transition-all duration-300 group-hover:scale-105"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/assets/images/categories/dslr.png';
+                      }}
+                    />
+                  )}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${conditionBadgeColor(selectedProduct.condition)}`}>
                       {selectedProduct.condition}
@@ -573,15 +588,32 @@ export default function BuyRefurbishedPage() {
                   </div>
                 </div>
 
-                {/* Clickable Angle Thumbnails Underneath */}
+                {/* Clickable Angle Thumbnails + Video Tab */}
                 <div className="flex items-center gap-2.5 w-full max-w-full sm:max-w-[460px] justify-center overflow-x-auto py-1">
+                  {selectedProduct.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setShowVideo(true)}
+                      className={`relative w-16 h-16 rounded-xl bg-slate-900 text-white p-1.5 border transition-all flex flex-col items-center justify-center cursor-pointer shrink-0 ${
+                        showVideo
+                          ? 'border-indigo-500 ring-2 ring-indigo-500/30 scale-105'
+                          : 'border-slate-700 hover:border-indigo-400'
+                      }`}
+                    >
+                      <span className="text-lg leading-none">▶</span>
+                      <span className="text-[9px] font-bold mt-1">Video</span>
+                    </button>
+                  )}
                   {(selectedProduct.gallery && selectedProduct.gallery.length > 0 ? selectedProduct.gallery : [selectedProduct.image]).map((img, idx) => {
-                    const isSelected = activeImageIndex === idx;
+                    const isSelected = !showVideo && activeImageIndex === idx;
                     return (
                       <button
                         key={`${selectedProduct.id}-thumb-${idx}`}
                         type="button"
-                        onClick={() => setActiveImageIndex(idx)}
+                        onClick={() => {
+                          setShowVideo(false);
+                          setActiveImageIndex(idx);
+                        }}
                         className={`relative w-16 h-16 rounded-xl bg-slate-50 p-1.5 border transition-all flex items-center justify-center cursor-pointer shrink-0 ${
                           isSelected
                             ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white shadow-sm scale-105'

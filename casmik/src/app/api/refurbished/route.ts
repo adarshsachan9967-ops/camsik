@@ -110,6 +110,7 @@ export async function POST(request: Request) {
       deliveryDays: Number(body.deliveryDays) || 2,
       image: body.image || '/assets/images/refurbished/iphone-15-pro.png',
       gallery: Array.isArray(body.gallery) && body.gallery.length > 0 ? body.gallery : [body.image || '/assets/images/refurbished/iphone-15-pro.png'],
+      videoUrl: body.videoUrl || '',
       stock: Number(body.stock) || 1,
       status: body.status || 'available',
       specs: body.specs || '',

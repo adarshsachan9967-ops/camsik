@@ -51,23 +51,51 @@ export interface ImageKitUploadOptions {
   responseFields?: string[];
 }
 
+export function isVideoAsset(fileName: string, file?: string | Buffer, mimeType?: string): boolean {
+  if (mimeType && mimeType.toLowerCase().startsWith('video/')) return true;
+  if (typeof file === 'string' && file.toLowerCase().startsWith('data:video/')) return true;
+  return /\.(mp4|mov|webm|mkv|avi|m4v)(\?.*)?$/i.test(fileName || '');
+}
+
 /**
- * Uploads a file (buffer, base64, or remote url) to ImageKit.
+ * Appends ImageKit compression & format optimization parameters so images & videos
+ * load instantly on web and mobile apps.
+ */
+export function applyImageKitCompression(url: string, isVideo = false): string {
+  if (!url || !url.includes('ik.imagekit.io')) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  if (url.includes('tr=')) return url;
+  return isVideo
+    ? `${url}${separator}tr=f-mp4,vc-h264,q-70,w-720`
+    : `${url}${separator}tr=f-auto,q-75,w-1200,c-at_max`;
+}
+
+/**
+ * Uploads a file (buffer, base64, or remote url) to ImageKit with automatic compression URLs.
  * Automatically targets the 'casmik' folder unless overridden.
  */
-export async function uploadToImageKit(options: ImageKitUploadOptions) {
+export async function uploadToImageKit(options: ImageKitUploadOptions & { mimeType?: string }) {
   const ik = getImageKitServerClient();
   const folder = options.folder || IMAGEKIT_CONFIG.folder;
-  
-  return ik.upload({
+  const video = isVideoAsset(options.fileName, options.file, options.mimeType);
+
+  const result = await ik.upload({
     file: options.file,
     fileName: options.fileName,
     folder: folder.startsWith('/') ? folder : `/${folder}`,
-    tags: options.tags || ['casmik'],
+    tags: options.tags || ['casmik', video ? 'compressed-video' : 'compressed-image'],
     isPrivateFile: options.isPrivateFile ?? false,
     useUniqueFileName: options.useUniqueFileName ?? true,
     responseFields: options.responseFields,
   });
+
+  return {
+    ...result,
+    originalUrl: result.url,
+    url: applyImageKitCompression(result.url, video),
+    compressed: true,
+    mediaType: video ? 'video' : 'image',
+  };
 }
 
 /**

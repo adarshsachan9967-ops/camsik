@@ -70,9 +70,12 @@ export default function AdminRefurbished() {
   const [formStock, setFormStock] = useState('1');
   const [formImage, setFormImage] = useState('/assets/images/refurbished/iphone-15-pro.png');
   const [formGallery, setFormGallery] = useState<string[]>(['/assets/images/refurbished/iphone-15-pro.png']);
+  const [formVideoUrl, setFormVideoUrl] = useState('');
   const [formSpecs, setFormSpecs] = useState('');
   const [formStatus, setFormStatus] = useState<'available' | 'reserved' | 'sold'>('available');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoDurationLabel, setVideoDurationLabel] = useState('');
 
   const compressToDataUrl = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -101,18 +104,65 @@ export default function AdminRefurbished() {
     });
 
   const uploadPhotoFile = async (file: File): Promise<string> => {
+    const compressedDataUrl = await compressToDataUrl(file);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('fileName', `ref-${Date.now()}-${file.name}`);
-      fd.append('folder', '/casmik/refurbished');
-      const res = await fetch('/api/imagekit/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/imagekit/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          file: compressedDataUrl,
+          fileName: `ref-${Date.now()}-${file.name.replace(/\.[^.]+$/, '.jpg')}`,
+          folder: '/casmik/refurbished',
+        }),
+      });
       const data = await res.json();
       if (data?.success && data?.data?.url) return data.data.url;
     } catch {
       // Fallback to compressed local Data URL
     }
-    return compressToDataUrl(file);
+    return compressedDataUrl;
+  };
+
+  const getVideoDuration = (file: File): Promise<number> =>
+    new Promise((resolve) => {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        URL.revokeObjectURL(video.src);
+        resolve(video.duration || 0);
+      };
+      video.onerror = () => resolve(0);
+      video.src = URL.createObjectURL(file);
+    });
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    try {
+      const duration = await getVideoDuration(file);
+      if (duration > 25) {
+        alert(`Video is ${Math.round(duration)}s long. Please upload a short 15–20 second video (max 25s).`);
+        return;
+      }
+      setVideoDurationLabel(duration > 0 ? `${Math.round(duration)}s` : '15-20s');
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('fileName', `ref-vid-${Date.now()}-${file.name}`);
+      fd.append('folder', '/casmik/refurbished/videos');
+      const res = await fetch('/api/imagekit/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data?.success && data?.data?.url) {
+        setFormVideoUrl(data.data.url);
+      } else {
+        alert(data?.error || 'Failed to upload video to ImageKit.');
+      }
+    } catch {
+      alert('Failed to upload video. Please try again.');
+    } finally {
+      setUploadingVideo(false);
+      e.target.value = '';
+    }
   };
 
   const handleMainPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -191,6 +241,8 @@ export default function AdminRefurbished() {
     setFormStock('1');
     setFormImage('/assets/images/refurbished/iphone-15-pro.png');
     setFormGallery(['/assets/images/refurbished/iphone-15-pro.png']);
+    setFormVideoUrl('');
+    setVideoDurationLabel('');
     setFormSpecs('Certified authentic, 45-point testing passed');
     setFormStatus('available');
     setShowAddModal(true);
@@ -217,6 +269,8 @@ export default function AdminRefurbished() {
     setFormStock('1');
     setFormImage(source.image);
     setFormGallery(source.gallery && source.gallery.length > 0 ? source.gallery : [source.image]);
+    setFormVideoUrl('');
+    setVideoDurationLabel('');
     setFormSpecs(source.specs || '');
     setFormStatus('available');
     setShowAddModal(true);
@@ -243,6 +297,8 @@ export default function AdminRefurbished() {
     setFormStock(p.stock.toString());
     setFormImage(p.image);
     setFormGallery(p.gallery && p.gallery.length > 0 ? p.gallery : [p.image]);
+    setFormVideoUrl(p.videoUrl || '');
+    setVideoDurationLabel('');
     setFormSpecs(p.specs || '');
     setFormStatus(p.status);
     setShowAddModal(true);
@@ -284,6 +340,7 @@ export default function AdminRefurbished() {
         stock: stockQty,
         image: formImage,
         gallery: finalGallery,
+        videoUrl: formVideoUrl || undefined,
         specs: formSpecs,
         status: formStatus,
       };
@@ -323,6 +380,7 @@ export default function AdminRefurbished() {
         deliveryDays: deliveryNum,
         image: formImage,
         gallery: finalGallery,
+        videoUrl: formVideoUrl || undefined,
         stock: stockQty,
         status: formStatus,
         specs: formSpecs,
@@ -747,6 +805,53 @@ export default function AdminRefurbished() {
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Row 2.5: 15-20s Product Video Upload (Compressed via ImageKit) */}
+              <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-black text-slate-800 block">
+                      Product Video (15–20 sec, Optional)
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Saved in compressed MP4 format on ImageKit for smooth playback
+                    </span>
+                  </div>
+                  <label className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors">
+                    {uploadingVideo ? 'Compressing & Uploading...' : formVideoUrl ? 'Replace Video' : '+ Upload 15–20s Video'}
+                    <input type="file" accept="video/mp4,video/quicktime,video/webm" onChange={handleVideoUpload} className="hidden" />
+                  </label>
+                </div>
+
+                {formVideoUrl && (
+                  <div className="flex items-center gap-3 bg-white p-2 rounded-xl border border-indigo-200">
+                    <video
+                      src={formVideoUrl}
+                      controls
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="w-28 h-16 rounded-lg object-cover bg-black"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-emerald-700">
+                        ✓ Compressed Video Ready {videoDurationLabel ? `(${videoDurationLabel})` : ''}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate">{formVideoUrl}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormVideoUrl('');
+                        setVideoDurationLabel('');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Row 3: Brand, Category, Variant, Color */}

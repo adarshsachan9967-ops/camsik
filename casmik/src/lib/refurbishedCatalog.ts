@@ -32,6 +32,7 @@ export interface RefurbishedProduct {
   deliveryDays: number;
   image: string;
   gallery: string[];
+  videoUrl?: string;
   stock: number;
   status: 'available' | 'reserved' | 'sold';
   specs: string;
